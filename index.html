@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kako VPP govori s polnilnico</title>
-<meta name="description" content="Interaktivni prototip: pot sporočil OCPP, vsebina prenesenih podatkov in prožnost parkirišča med omrežjem, VPP, CSMS in polnilnicami (scenarij po Marentiču, UL FE 2023).">
+<meta name="description" content="Interaktivni prototip v5: pot sporočil OCPP, vsebina podatkov, prožnost parkirišča, tabela vrzeli, dogodki med nočjo, primerjava različic in vodeni ogled (scenarij po Marentiču, UL FE 2023).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
@@ -195,6 +195,88 @@ pre{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;backgrou
   .chips{display:none}
 }
 @media (prefers-reduced-motion:reduce){.flow{animation:none;stroke-dasharray:6 6}}
+/* ---------- v5: tools, events, step-through, comparison, tour ---------- */
+.kicker .newbadge{all:unset;cursor:pointer;margin-left:6px;font-size:10px;font-weight:800;letter-spacing:.02em;padding:1px 7px;border-radius:999px;background:var(--ink);color:#fff;white-space:nowrap}
+.kicker .newbadge:hover{background:var(--csms)}
+.tools{display:flex;gap:4px;flex-wrap:wrap}
+.tool{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:var(--ink2);border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:6px 9px;white-space:nowrap}
+.tool svg{width:14px;height:14px;flex:none}
+.tool:hover{background:var(--sheet);border-color:var(--line2)}
+.tool.accent{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tool.accent:hover{background:#26324a}
+.tool[aria-pressed="true"]{background:var(--csms);border-color:var(--csms)}
+.timebar{flex:1 1 340px}
+@media (max-width:1780px){.tool span{display:none}.tool{padding:7px}}
+@media (max-width:1780px) and (min-width:1001px){.tool.accent span{display:inline}}
+@media (max-height:900px) and (min-width:1001px){.row .l small{display:none}.row{min-height:26px}.scen{gap:3px}}
+@media (max-height:780px) and (min-width:1001px){.row{min-height:24px}.step button{width:23px;height:23px}.seg button{padding:2px 7px}.evt span{display:none}.evt{padding:3px 7px}.kv .opt{display:none}.sep{margin:2px 0}.panel > .ph{padding-block:7px}.scen{gap:2px}.res{gap:5px}}
+.evts{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:2px}
+.evt{all:unset;box-sizing:border-box;cursor:pointer;border:1px solid var(--line2);border-radius:8px;padding:4px 7px;display:flex;flex-direction:column;line-height:1.2;background:var(--paper)}
+.evt b{font-size:11px;font-weight:700;color:var(--ink2)} .evt span{font-size:9.5px;color:var(--muted);font-weight:600}
+.evt:hover{background:var(--sheet)}
+.evt[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-bg);box-shadow:inset 3px 0 0 var(--bad)}
+.evt[aria-pressed="true"] b{color:var(--bad)}
+.custom-note{font-size:10.5px;color:var(--vpp);background:var(--vpp-bg);border-radius:7px;padding:4px 7px}
+.custom-note button{all:unset;cursor:pointer;text-decoration:underline;margin-left:4px}
+.stepper{display:inline-flex;align-items:center;gap:3px;margin-left:6px}
+.stepper button{all:unset;cursor:pointer;font-size:11px;font-weight:700;border:1px solid var(--line2);border-radius:7px;padding:3px 7px;color:var(--ink2);background:var(--paper)}
+.stepper button:hover{background:var(--sheet)}
+.stepper .nx{background:var(--csms);border-color:var(--csms);color:#fff}
+.stepper .nx:hover{background:#1a47a8}
+.stepper span{font-size:10.5px;color:var(--muted);min-width:34px;text-align:center}
+@media (max-width:1400px){#data-sub{display:none}}
+.win.mid{width:min(860px,100%)} .win.wide{width:min(1180px,100%)}
+.win h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.gm{color:var(--muted);font-size:11.5px}
+.tbl.gap td{font-size:11.5px} .tbl.gap .gm{font-size:10.5px}
+.tbl.gap .part{color:var(--part);font-weight:700}
+.tbl.gap tr.sum td{border-top:2px solid var(--line2);background:var(--sheet)}
+.sw{display:inline-block;width:12px;height:8px;border-radius:2px;vertical-align:middle;margin:0 3px 0 6px}
+.cmpbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmpbar .s{margin-left:auto;font-size:11px;color:var(--muted)}
+.cmpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmpcol{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0;background:var(--sheet)}
+.cmpbig{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.cmpbig b{font-size:26px;font-weight:800;line-height:1}
+.cmpbig span{font-size:12px;color:var(--muted);font-weight:600}
+.cmpprof{width:100%;height:34px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.cmpnow{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--muted)}
+.cmpnow b{font-family:var(--f-mono);color:var(--ink)}
+.cmpveh{display:flex;gap:3px;flex-wrap:wrap}
+.cmpveh i{width:18px;height:12px;border-radius:3px;display:inline-block}
+.cmpmsgs{display:flex;flex-direction:column;gap:5px}
+.cmpmsgs .dcard{cursor:default}
+.cmpfoot{font-size:11px;color:var(--muted);font-weight:600}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:86px 1fr 70px;gap:8px;align-items:center;font-size:12px;font-weight:700}
+.bt{height:14px;background:var(--sheet);border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.bt i{display:block;height:100%}
+.bv{text-align:right}
+.iogrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.iob{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin-bottom:5px}
+.iob:hover{background:var(--sheet);border-color:var(--line2)}
+.iob b{font-size:12.5px;color:var(--ink)} .iob span{font-size:11px;color:var(--muted)}
+.iofile{cursor:pointer}
+#io-txt{width:100%;min-height:170px;font-family:var(--f-mono);font-size:11px;border:1px solid var(--line2);border-radius:9px;padding:8px;resize:vertical;margin:6px 0}
+.newlist{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.newlist div{border-left:3px solid var(--csms);padding-left:10px}
+.newlist b{font-size:13px;color:var(--ink)} .newlist p{margin:2px 0 0!important;font-size:12px}
+.tour{position:fixed;z-index:60;width:min(430px,calc(100vw - 32px));background:var(--ink);color:#e7ecf4;border-radius:14px;padding:14px 16px 0;box-shadow:0 24px 48px -12px rgba(15,23,42,.45);overflow:hidden}
+.tour[data-pos="br"]{right:22px;bottom:22px} .tour[data-pos="bl"]{left:22px;bottom:22px} .tour[data-pos="tr"]{right:22px;top:86px}
+.tour .tk{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8db4ff}
+.tour h4{margin:4px 0 6px;font-size:16px;font-weight:800;color:#fff}
+.tour p{margin:0;font-size:12.5px;line-height:1.5}
+.tour .tb{display:flex;gap:6px;margin:12px 0 12px}
+.tour .tb button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:6px 11px;border-radius:8px;border:1px solid #3a4660;color:#e7ecf4}
+.tour .tb button:hover{background:#26324a}
+.tour .tb button:disabled{opacity:.35;cursor:default}
+.tour .tb .pri{background:#fff;color:var(--ink);border-color:#fff;margin-left:auto}
+.tour .tb .pri:hover{background:#dfe6f2}
+.tour .tbar{height:3px;margin:0 -16px;background:#26324a}
+.tour .tbar i{display:block;height:100%;width:0;background:#8db4ff}
+.spot{position:relative;z-index:45;box-shadow:0 0 0 3px var(--csms),0 0 0 200vmax rgba(15,23,42,.30)!important}
+@media (max-width:1000px),(max-height:600px){.cmpgrid,.iogrid,.newlist{grid-template-columns:1fr}.tools{order:5;width:100%}}
+
 </style>
 <style>[hidden]{display:none!important}</style>
 </head>
@@ -204,7 +286,7 @@ pre{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;backgrou
   <header class="top">
     <div class="brand">
       <div class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 6 13h5l-1 8 7-10h-5l1-8z" fill="#8db4ff" stroke="#8db4ff" stroke-width="1.2"/><path d="M18.5 6.5a5 5 0 0 1 0 7M20.8 4.2a8.2 8.2 0 0 1 0 11.6" stroke="#ffb36b" stroke-width="1.6"/></svg></div>
-      <div><h1>Kako VPP govori s polnilnico</h1><div class="kicker">Komunikacija VPP – CSMS – polnilnica · OCPP · scenarij po Marentiču (UL FE 2023)</div></div>
+      <div><h1>Kako VPP govori s polnilnico</h1><div class="kicker">VPP – CSMS – polnilnica · OCPP · po Marentiču (UL FE 2023) <button type="button" class="newbadge" id="newbadge">v5 · kaj je novo</button></div></div>
     </div>
     <div class="timebar">
       <button type="button" class="play" id="play"><svg viewBox="0 0 16 16" id="pi"><path d="M4 2l10 6-10 6z"/></svg><span id="pl">Predvajaj</span></button>
@@ -212,7 +294,14 @@ pre{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;backgrou
       <div class="track"><svg id="profile" viewBox="0 0 480 30" preserveAspectRatio="none" role="img" aria-label="Moč parkirišča čez noč"></svg>
         <input type="range" id="time" min="0" max="15" step="1" value="3" aria-label="Ura noči"></div>
     </div>
-    <div class="chips"><span class="chip ver" id="chip-ver">OCPP 2.1</span><span class="chip" id="chip-n">10 vozil</span></div>
+    <nav class="tools" aria-label="Orodja">
+      <button type="button" class="tool" id="t-gap" title="Tabela vrzeli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg><span>Vrzeli</span></button>
+      <button type="button" class="tool" id="t-cmp" title="Primerjava različic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7.5" height="16" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="16" rx="1.5"/></svg><span>Primerjava</span></button>
+      <button type="button" class="tool" id="t-hour" title="Znotraj ure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg><span>Znotraj ure</span></button>
+      <button type="button" class="tool" id="t-bytes" title="Količina komunikacije"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M10 20V4M15 20v-7M20 20V8"/></svg><span>Komunikacija</span></button>
+      <button type="button" class="tool" id="t-io" title="Uvoz in izvoz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg><span>Uvoz / izvoz</span></button>
+      <button type="button" class="tool accent" id="t-tour" title="Vodeni ogled" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l12 8-12 8z"/></svg><span>Vodeni ogled</span></button>
+    </nav>
     <button type="button" class="help" id="help" aria-label="Kako uporabljati">?</button>
   </header>
 
@@ -234,6 +323,17 @@ pre{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;backgrou
         <div class="lbl-cap">Zahteve omrežja</div>
         <div class="row"><span class="l">Praznjenje 19–23 h<small>vozil na uro</small></span><span class="step" data-k="dis"></span></div>
         <div class="row"><span class="l">Polnjenje 0–5 h<small>vozil na uro</small></span><span class="step" data-k="chg"></span></div>
+        <div class="custom-note" id="custom-note" hidden></div>
+        <div class="sep"></div>
+        <div class="lbl-cap">Vozni park in dogodki med nočjo</div>
+        <div class="row"><span class="l">Vozila<small>podpora ISO 15118</small></span>
+          <div class="seg" id="fleet"><button type="button" data-f="0">vsa V2G</button><button type="button" data-f="1">mešana</button></div></div>
+        <div class="evts" id="evts">
+          <button type="button" class="evt" data-e="early"><b>Zgodnji odhod</b><span>EV-01 ob 5.00</span></button>
+          <button type="button" class="evt" data-e="nov2g"><b>Brez praznjenja</b><span>EV-02 ni V2G</span></button>
+          <button type="button" class="evt" data-e="offline"><b>Izpad povezave</b><span>EV-04 ob 20.00</span></button>
+          <button type="button" class="evt" data-e="change"><b>Sprememba zahteve</b><span>21.30: −60 → −80 kW</span></button>
+        </div>
       </section>
       <section class="panel res" aria-label="Rezultat">
         <div class="ph"><h2>Rezultat noči</h2><span class="s" id="res-sub">OCPP 2.1</span></div>
@@ -245,18 +345,19 @@ pre{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;backgrou
     </div>
 
     <div class="right">
-      <section class="panel box" aria-labelledby="scene-h">
+      <section class="panel box" id="scene-panel" aria-labelledby="scene-h">
         <div class="ph"><div><h2 id="scene-h">Parkirišče in tok energije</h2><span class="s" id="scene-sub"></span></div>
           <div class="stats" id="stats"></div></div>
         <div class="svgwrap"><svg id="scene-svg" viewBox="0 0 1240 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Parkirišče, polnilnice, vozila in omrežje s tokom energije"></svg></div>
       </section>
-      <section class="panel box" aria-labelledby="lanes-h">
+      <section class="panel box" id="msg-panel" aria-labelledby="lanes-h">
         <div class="ph"><div><h2 id="lanes-h">Sporočila in podatki v tej uri</h2><span class="s" id="lanes-sub"></span></div>
           <span class="s">kaj se pošlje, kdaj in kaj bi se še lahko</span></div>
         <div class="msgwrap">
           <div class="svgwrap"><svg id="lanes-svg" viewBox="0 0 620 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Pasovi akterjev in sporočila med njimi"></svg></div>
           <div class="data">
-            <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" id="tab-sent" data-tab="sent" aria-selected="true">Poslano<b id="n-sent">6</b></button><button type="button" class="tab" role="tab" id="tab-extra" data-tab="extra" aria-selected="false">Lahko bi še<b id="n-extra">3</b></button><span class="s" id="data-sub"></span></div>
+            <div class="tabs" role="tablist"><button type="button" class="tab" role="tab" id="tab-sent" data-tab="sent" aria-selected="true">Poslano<b id="n-sent">6</b></button><button type="button" class="tab" role="tab" id="tab-extra" data-tab="extra" aria-selected="false">Lahko bi še<b id="n-extra">3</b></button><span class="s" id="data-sub"></span>
+              <span class="stepper"><button type="button" id="m-prev" aria-label="Prejšnje sporočilo">◀</button><span id="m-pos" class="mono">6</span><button type="button" id="m-next" class="nx">Naslednje ▶</button></span></div>
             <div class="dlist" id="dlist" role="tabpanel"></div>
           </div>
         </div>
@@ -271,6 +372,12 @@ pre{margin:0;font-family:var(--f-mono);font-size:11.5px;line-height:1.6;backgrou
       </div>
     </div>
   </div>
+</div>
+
+<div class="tour" id="tour" hidden role="dialog" aria-label="Vodeni ogled" data-pos="br">
+  <div class="tk" id="tour-k"></div><h4 id="tour-h"></h4><p id="tour-p"></p>
+  <div class="tb"><button type="button" id="tour-prev">Nazaj</button><button type="button" id="tour-auto">Samodejno</button><button type="button" id="tour-next" class="pri">Naprej</button><button type="button" id="tour-x" aria-label="Končaj ogled">✕</button></div>
+  <div class="tbar"><i id="tour-bar"></i></div>
 </div>
 
 <div class="scrim" id="scrim" hidden>
@@ -295,7 +402,7 @@ const PRESETS=[
   {id:'big',name:'Večje parkirišče',tag:'20 · različen',sc:{n:20,soc0:20,mix:1,target:80,min:20,dis:6,chg:8}},
 ];
 const LIM={n:[2,20,1],soc0:[0,60,10],target:[40,100,10],min:[0,40,10],dis:[0,10,1],chg:[0,20,1]};
-const st={tab:'sent',ver:'2.1',t:3,sc:{...PRESETS[0].sc},preset:'base',focus:null,playing:false,animStep:-1};
+const st={tab:'sent',ver:'2.1',t:3,sc:{...PRESETS[0].sc,fleet:0},preset:'base',focus:null,playing:false,animStep:-1,cur:-1,ev:{early:false,nov2g:false,offline:false,change:false},custom:null,cmp:['1.6','2.1']};
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const slot=t=>`${HOURS[t]}.00–${(HOURS[t]+1)%24}.00`;
@@ -303,19 +410,48 @@ const iso=(t,m=0)=>`2026-10-${HOURS[t]>=16?'28':'29'}T${pad(HOURS[t])}:${pad(m)}
 const ev=i=>`EV-${pad(i+1)}`;
 const kw=v=>(v>0?'+':v<0?'−':'')+Math.abs(Math.round(v))+' kW';
 
-function reqAt(sc,t){ if(DIS.includes(t)&&sc.dis>0)return {type:'d',n:sc.dis}; if(CHG.includes(t)&&sc.chg>0)return {type:'c',n:sc.chg}; return null }
-function soc0List(sc){ return Array.from({length:sc.n},(_,i)=>Math.min(sc.target,sc.soc0+(sc.mix?VAR[i%VAR.length]:0))) }
+/* ---------- vehicles, events during the night, imported data ---------- */
+const EARLY={i:0,t:13,at:7}, NOV2G={i:1}, OFF={i:3,t:4}, CHGT=5;
+const MIXCAP=['v2g','v2g','v2g','15118-2','v2g','basic','v2g','15118-2','v2g','basic'];
+const CAPNAME={v2g:'ISO 15118-20 · dvosmerno','15118-2':'ISO 15118-2 · samo polnjenje',basic:'brez ISO 15118 (IEC 61851)'};
+const CAPSHORT={v2g:'V2G','15118-2':'brez V2G',basic:'brez 15118'};
+const cv=i=>st.custom&&st.custom.veh?st.custom.veh[i]:null;
+function capOf(i){ const c=cv(i); let k=c&&c.cap?c.cap:(st.sc.fleet?MIXCAP[i%10]:'v2g'); if(st.ev.nov2g&&i===NOV2G.i&&k==='v2g')k='15118-2'; return k }
+function depOf(i){ const c=cv(i); if(c&&c.dep!=null)return c.dep; return st.ev.early&&i===EARLY.i?EARLY.t:16 }
+const knowsNeeds=(i,v=st.ver)=>v!=='1.6'&&capOf(i)!=='basic';
+const knowsSoc=(i,v=st.ver)=>v!=='1.6'&&capOf(i)==='v2g';
+const canDis=(i,v=st.ver)=>v==='2.1'&&capOf(i)==='v2g';
+const isOff=(i,t)=>st.ev.offline&&i===OFF.i&&t===OFF.t&&st.sc.n>OFF.i;
+const depLbl=d=>d<16?`${pad(HOURS[d])}.00`:'08.00';
+function reqAt(sc,t){
+  let r=null;
+  if(st.custom&&st.custom.req){const c=st.custom.req[t]; r=c?{type:c.type,n:c.n}:null}
+  else if(DIS.includes(t)&&sc.dis>0)r={type:'d',n:sc.dis}; else if(CHG.includes(t)&&sc.chg>0)r={type:'c',n:sc.chg};
+  if(r&&st.ev.change&&t===CHGT&&r.type==='d')r.half=1;
+  return r;
+}
+const reqKW=r=>r?(r.type==='d'?-1:1)*(r.n*P+(r.half?P/2:0)):0;
+const reqLbl=r=>!r?'—':r.half?`${kw(-r.n*P)} → ${kw(-(r.n+1)*P)}`:kw(reqKW(r));
+const reqHours=()=>[...Array(16).keys()].filter(t=>reqAt(st.sc,t));
+function soc0List(sc){ return Array.from({length:sc.n},(_,i)=>{const c=cv(i); if(c&&c.soc!=null)return Math.min(sc.target,c.soc); return Math.min(sc.target,sc.soc0+(sc.mix?VAR[i%VAR.length]:0))}) }
 
 function plan(sc,ver){
-  const N=sc.n, trueSoc=soc0List(sc), believed=ver!=='1.6'?trueSoc.slice():Array(N).fill(sc.soc0);
+  const N=sc.n, trueSoc=soc0List(sc);
+  const kn=i=>knowsNeeds(i,ver), cd=i=>canDis(i,ver);
+  const believed=trueSoc.map((s,i)=>kn(i)?s:Math.min(sc.target,sc.soc0));
+  const depT=Array.from({length:N},(_,i)=>depOf(i)), depB=depT.map((d,i)=>kn(i)?d:16);
   const A=Array.from({length:N},()=>Array(16).fill(null)), dc=Array(N).fill(0);
   const isReq=t=>!!reqAt(sc,t);
-  if(ver==='2.1'&&sc.dis>0){
+  const DH=[...Array(16).keys()].filter(t=>{const r=reqAt(sc,t);return r&&r.type==='d'});
+  const dstep=a=>a==='d'?STEP:a==='h'?STEP/2:0;
+  const okMin=i=>{let s=believed[i]; for(let t=0;t<16;t++){const a=A[i][t]; if(a==='f'||a==='c')s=Math.min(sc.target,s+STEP); else if(dstep(a)){ if(s-dstep(a)<sc.min-1e-9)return false; s-=dstep(a)} } return true};
+  if(ver==='2.1'){
     let rot=0;
-    for(const t of DIS){
-      const cand=[...Array(N).keys()].filter(i=>dc[i]<MAXDIS&&A[i][t]===null)
+    for(const t of DH){
+      const n=reqAt(sc,t).n;
+      const cand=[...Array(N).keys()].filter(i=>cd(i)&&dc[i]<MAXDIS&&A[i][t]===null&&t<depB[i]-1)
         .sort((a,b)=>dc[a]-dc[b]||((a-rot+N)%N)-((b-rot+N)%N));
-      cand.slice(0,sc.dis).forEach(i=>{A[i][t]='d';dc[i]++}); rot=(rot+sc.dis)%N;
+      cand.slice(0,n).forEach(i=>{A[i][t]='d';dc[i]++}); rot=(rot+n)%N;
     }
     for(let i=0;i<N;i++){
       if(!dc[i])continue;
@@ -327,74 +463,101 @@ function plan(sc,ver){
       // a battery that cannot go lower than the minimum cannot discharge
       let s=believed[i]; for(let t=0;t<16;t++){const a=A[i][t]; if(a==='f'||a==='c')s=Math.min(sc.target,s+STEP); else if(a==='d'){ if(s-STEP<sc.min-1e-9){A[i][t]=null;dc[i]--} else s-=STEP } }
     }
+    // the grid raises the request in the middle of an hour: one more vehicle for the second half hour
+    const th=DH.find(t=>reqAt(sc,t).half);
+    if(th!==undefined){
+      const socAt=i=>{let s=believed[i]; for(let t=0;t<th;t++){const a=A[i][t]; if(a==='f'||a==='c')s=Math.min(sc.target,s+STEP); else s-=dstep(a)} return s};
+      const order=[...Array(N).keys()].filter(i=>cd(i)&&A[i][th]===null&&dc[i]<MAXDIS&&th<depB[i]-1).sort((a,b)=>dc[a]-dc[b]||socAt(b)-socAt(a)||a-b);
+      for(const i of order){
+        const keep=A[i].slice(); A[i][th]='h'; let tries=3;
+        while(!okMin(i)&&tries--){const tf=[...Array(th).keys()].find(t=>!isReq(t)&&A[i][t]===null); if(tf===undefined)break; A[i][tf]='f'}
+        if(okMin(i)){dc[i]++;break} A[i]=keep;
+      }
+    }
   }
-  const remaining=(i,soc,t)=>{let s=soc[i]; for(let k=t;k<16;k++){const a=A[i][k]; if(a==='c'||a==='f')s+=STEP; else if(a==='d')s-=STEP} return sc.target-s};
+  const remaining=(i,soc,t)=>{let s=soc[i]; for(let k=t;k<16;k++){const a=A[i][k]; if(a==='c'||a==='f')s+=STEP; else s-=dstep(a)} return sc.target-s};
   const soc=believed.slice();
   for(let t=0;t<16;t++){
     const r=reqAt(sc,t);
     if(r&&r.type==='c'){
-      const cand=[...Array(N).keys()].filter(i=>A[i][t]===null&&remaining(i,soc,t)>0).sort((a,b)=>remaining(b,soc,t)-remaining(a,soc,t)||a-b);
+      const cand=[...Array(N).keys()].filter(i=>A[i][t]===null&&t<depT[i]&&remaining(i,soc,t)>0).sort((a,b)=>remaining(b,soc,t)-remaining(a,soc,t)||a-b);
       cand.slice(0,r.n).forEach(i=>A[i][t]='c');
     }
-    for(let i=0;i<N;i++){const a=A[i][t]; if(a==='c'||a==='f')soc[i]=Math.min(sc.target,soc[i]+STEP); else if(a==='d')soc[i]=Math.max(sc.min,soc[i]-STEP)}
+    for(let i=0;i<N;i++){const a=A[i][t]; if(a==='c'||a==='f')soc[i]=Math.min(sc.target,soc[i]+STEP); else if(dstep(a))soc[i]=Math.max(sc.min,soc[i]-dstep(a))}
   }
-  const free=[15,14,13,7,2,1,0];
+  const free=[15,14,13,7,2,1,0], spare=[12,11,10,9,8];
   for(let i=0;i<N;i++){
     let def=Math.ceil((sc.target-soc[i])/STEP-1e-9);
-    for(const t of free){ if(def<=0)break; if(A[i][t]===null&&!isReq(t)){A[i][t]='f';def--} }
+    for(const t of free){ if(def<=0)break; if(t<depB[i]&&A[i][t]===null&&!isReq(t)){A[i][t]='f';def--} }
+    for(const t of spare){ if(def<=0)break; const r=reqAt(sc,t); if(t<depB[i]&&A[i][t]===null&&r&&r.type==='c'){A[i][t]='f';def--} }
   }
   const traj=[],exec=[],flow=[];const s=trueSoc.slice();
   for(let i=0;i<N;i++){traj[i]=[];exec[i]=[]}
   for(let t=0;t<16;t++){
     let req=0,fr=0;
     for(let i=0;i<N;i++){
-      const a=A[i][t]; let e=0,ok=true;
+      let a=A[i][t], e=0, ok=true; const gone=t>=depT[i], off=isOff(i,t);
+      if(gone)a=null; else if(off)a=t?A[i][t-1]:null; // the new command never reaches the charger: it keeps the last one
       if(a==='c'||a==='f'){e=Math.min(STEP,sc.target-s[i]); if(e<=1e-9){e=0;ok=false}}
-      else if(a==='d'){e=-Math.min(STEP,s[i]-sc.min); if(e>=-1e-9){e=0;ok=false}}
-      s[i]+=e; traj[i][t]=s[i]; exec[i][t]={a,e,ok};
+      else if(dstep(a)){e=-Math.min(dstep(a),s[i]-sc.min); if(e>=-1e-9){e=0;ok=false}}
+      s[i]+=e; traj[i][t]=s[i]; exec[i][t]={a,e,ok,gone,off,plan:A[i][t]};
       const p=e*CAP/100; if(a==='f')fr+=p; else req+=p;
     }
     flow[t]={req,free:fr,net:req+fr};
   }
-  return {A,traj,exec,flow,soc0:trueSoc};
+  return {A,traj,exec,flow,soc0:trueSoc,depT};
 }
 
-let R, RW; // R = what happens, RW = what the VPP would want with OCPP 2.1
+let R, RW, STATS={}; // R = what happens, RW = what the VPP would want with OCPP 2.1
 function recompute(){
-  R=plan(st.sc,st.ver); RW=plan(st.sc,'2.1');
+  R=plan(st.sc,st.ver); RW=plan(st.sc,'2.1'); STATS={};
   if(st.focus!==null&&st.focus>=st.sc.n)st.focus=null;
 }
+function withVer(v,fn){ const sv=st.ver, sR=R; st.ver=v; R=plan(st.sc,v); try{return fn()} finally{st.ver=sv; R=sR} }
 function results(){
   const sc=st.sc; const rows=[];
-  for(const t of [...DIS,...CHG]){
-    const r=reqAt(sc,t); if(!r)continue;
-    const f=R.flow[t]; const got=r.type==='d'?-Math.min(0,f.req):Math.max(0,f.req);
-    rows.push({t,type:r.type,want:r.n*P,got,ok:got>=r.n*P-1e-6});
+  for(const t of reqHours()){
+    const r=reqAt(sc,t), f=R.flow[t], want=Math.abs(reqKW(r));
+    const got=r.type==='d'?-Math.min(0,f.req):Math.max(0,f.req);
+    rows.push({t,type:r.type,want,got,ok:got>=want-1e-6});
   }
   let hrs=0,exp=0,imp=0; R.exec.forEach(row=>row.forEach(x=>{if(x.a&&x.ok&&x.e!==0){hrs++; if(x.e<0)exp-=x.e*CAP/100; else imp+=x.e*CAP/100}}));
-  const done=R.traj.filter(r=>r[15]>=sc.target-1e-6).length;
+  const done=R.traj.filter((r,i)=>r[R.depT[i]-1]>=sc.target-1e-6).length;
   return {rows,hrs,exp,imp,done};
 }
 function flexAt(t){
-  const sc=st.sc; let up=0,dn=0;
+  const sc=st.sc; let up=0,dn=0,res=0,est=st.ver==='1.6';
   for(let i=0;i<sc.n;i++){
+    if(t>=R.depT[i])continue;
+    if(!knowsNeeds(i))est=true;
     const s0=t?R.traj[i][t-1]:R.soc0[i];
     const room=(sc.target-s0)*CAP/100; if(room>1e-6)up+=Math.min(P,room);
+    if(capOf(i)!=='v2g')continue;
     /* down: what the fleet could give if the platform can command it (trajectory of the OCPP 2.1 plan) */
-    const w0=t?RW.traj[i][t-1]:RW.soc0[i], used=RW.exec[i].slice(0,t).filter(x=>x.e<0).length;
-    const can=w0-STEP>=sc.min-1e-9&&used<MAXDIS&&(sc.target-(w0-STEP))<=STEP*(15-t)+1e-9;
+    const w0=t?RW.traj[i][t-1]:RW.soc0[i], used=RW.exec[i].slice(0,t).filter(x=>x.e<0).length, left=R.depT[i]-t;
+    const can=w0-STEP>=sc.min-1e-9&&used<MAXDIS&&(sc.target-(w0-STEP))<=STEP*(left-1)+1e-9;
     if(can)dn+=Math.min(P,(w0-sc.min)*CAP/100);
+    /* energy reserve: what this vehicle can still give before it leaves and still reach the target */
+    for(let k=Math.min(MAXDIS-used,Math.floor((w0-sc.min)/STEP+1e-9));k>0;k--){const x=Math.min(k*STEP,w0-sc.min); if(sc.target-(w0-x)<=STEP*(left-k)+1e-9){res+=x*CAP/100;break}}
   }
-  const r=reqAt(sc,t);
-  return {up,dnPhys:dn,dnCmd:st.ver==='2.1'?dn:0,net:R.flow[t].net,req:r?(r.type==='d'?-r.n*P:r.n*P):null,est:st.ver==='1.6'};
+  const r=reqAt(sc,t), req=r?reqKW(r):null, dnCmd=st.ver==='2.1'?dn:0;
+  const util=req===null?null:(req<0?(dnCmd>0?-req/dnCmd:Infinity):(up>0?req/up:Infinity));
+  return {up,dnPhys:dn,dnCmd,net:R.flow[t].net,req,est,util,resPhys:res,resCmd:st.ver==='2.1'?res:0};
 }
-const failedAt=(i,t)=>RW.A[i]&&RW.A[i][t]==='d'&&R.A[i][t]!=='d';
+const utilLbl=u=>u===null?'—':u===Infinity?'∞':Math.round(u*100)+' %';
+const failedAt=(i,t)=>{const w=RW.A[i]&&RW.A[i][t]; return (w==='d'||w==='h')&&!(R.exec[i][t].e<0)&&!R.exec[i][t].gone};
 function focusAt(t){
-  if(st.focus!==null)return st.focus;
-  const N=st.sc.n;
-  if(DIS.includes(t)){const k=RW.A.findIndex(r=>r[t]==='d'); if(k>=0)return k}
-  if(CHG.includes(t)){const k=R.A.findIndex(r=>r[t]==='c'); if(k>=0)return k}
-  for(let i=0;i<N;i++){const a=R.A[i][t], p=t?R.A[i][t-1]:undefined; if(a&&a!==p)return i}
+  const N=st.sc.n, here=i=>i<N&&t<R.depT[i];
+  if(st.focus!==null&&here(st.focus))return st.focus;
+  if(st.ev.early&&EARLY.i<N&&(t===EARLY.at||t===EARLY.t-1))return EARLY.i;
+  if(st.ev.offline&&OFF.i<N&&(t===OFF.t||t===OFF.t+1))return OFF.i;
+  if(st.ev.change&&t===CHGT){const k=RW.A.findIndex(r=>r[t]==='h'); if(k>=0)return k}
+  if(st.ev.nov2g&&NOV2G.i<N&&t===0)return NOV2G.i;
+  const r=reqAt(st.sc,t);
+  if(r&&r.type==='d'){const k=RW.A.findIndex((row,i)=>row[t]==='d'&&here(i)); if(k>=0)return k}
+  if(r&&r.type==='c'){const k=R.A.findIndex((row,i)=>row[t]==='c'&&here(i)); if(k>=0)return k}
+  for(let i=0;i<N;i++){if(!here(i))continue; const a=R.A[i][t], p=t?R.A[i][t-1]:undefined; if(a&&a!==p)return i}
+  for(let i=0;i<N;i++)if(here(i))return i;
   return 0;
 }
 
@@ -419,120 +582,208 @@ function scpJ(i,t,kind){
   } else per.limit=kind==='charge'?P*1000:0;
   return {evseId:1,chargingProfile:{id:300+t,stackLevel:1,chargingProfilePurpose:'TxProfile',chargingProfileKind:'Absolute',transactionId:txid(i),chargingSchedule:[{id:1,startSchedule:iso(t),chargingRateUnit:'W',chargingSchedulePeriod:[per]}]}};
 }
-function buildSteps(t){
-  const i=focusAt(t), v=st.ver, sc=st.sc, S=[], a=R.A[i][t], prev=t?R.A[i][t-1]:undefined, want=RW.A[i][t];
-  const kindOf=x=>x==='d'?'discharge':(x==='c'||x==='f')?'charge':'idle';
-  const flex=()=>{
-    const soc=R.traj.map(r=>r[t]);
-    S.push(mk('vpp',2,1,v==='2.1'?'ok':'part','poročilo o prožnosti',
-      {parkirisce:'sluzbeno',vozila:sc.n,socZnan:v!=='1.6',casOdhoda:v==='1.6'?null:'08:00',energijaZaPolnjenje_kWh:v==='1.6'?null:Math.round(soc.reduce((s,x)=>s+(sc.target-x)*CAP/100,0)),praznjenjeMogoce_kW:v==='2.1'?soc.filter(x=>x-STEP>=sc.min-1e-9).length*P:0},
-      'CSMS iz podatkov polnilnic sestavi poročilo, koliko prožnosti ima parkirišče, in ga pošlje VPP.',
-      v==='1.6'?'Brez SoC in časa odhoda VPP ne ve, koliko lahko ponudi.':v==='2.0.1'?'OCPP 2.0.1 ne podpira praznjenja, zato je ponudba samo polnjenje.':''));
-  };
-  const mv=()=>S.push(mk('ocpp',3,2,v==='1.6'?'part':'ok','MeterValues',meterJ(i,t),
-    'Polnilnica ob koncu ure sporoči števce energije in SoC. To je dokaz, da je bila storitev izvedena.',v==='1.6'?'OCPP 1.6 pošlje energijo, SoC pa ne.':''));
-  const scp=kind=>{
-    const miss=kind==='discharge'&&v!=='2.1';
-    const ex=kind==='discharge'?`CSMS polnilnici ukaže praznjenje s ${P} kW: način CentralSetpoint z negativnim setpoint −${P*1000} W.`
-      :kind==='charge'?(v==='2.1'?`CSMS polnilnici ukaže polnjenje s ${P} kW (način ChargingOnly).`:`CSMS polnilnici ukaže polnjenje z omejitvijo ${P*1000} W.`)
-      :(v==='2.1'?'Vozilo to uro miruje (način Idle).':'Vozilo to uro miruje (omejitev 0 W).');
-    S.push(mk('ocpp',2,3,miss?'miss':'ok','SetChargingProfile',miss?{opomba:`OCPP ${v} nima standardiziranega ukaza za oddajo v omrežje.`}:scpJ(i,t,kind),ex,miss?`V OCPP ${v} tega ukaza ni.`:'')); S[S.length-1].kind=kind;
-    S.push(Object.assign(mk('ocpp',3,2,miss?'miss':'ok','SetChargingProfileResponse',miss?{opomba:'Brez ukaza ni odgovora.'}:{status:'Accepted'},'Polnilnica potrdi, da je urnik sprejela.',miss?'Ukaz ni bil poslan.':''),{kind}));
-  };
-  const grid=r=>{
-    const p=r.type==='d'?-r.n*P:r.n*P;
+function buildSteps(t,io){
+  const i=io??focusAt(t), v=st.ver, sc=st.sc, S=[], r=reqAt(sc,t);
+  const grid=()=>{
+    if(!r)return;
+    const p=r.half?-r.n*P:reqKW(r);
     S.push(mk('grid',0,1,'ok','zahteva omrežja',{interval:slot(t),tip:r.type==='d'?'praznjenje':'polnjenje',moc_kW:p,vozil:r.n},
       r.type==='d'?`Večerna konica: omrežje potrebuje ${-p} kW iz baterij parkirišča.`:`Nočni presežek: omrežje želi, da parkirišče porabi ${p} kW.`));
     const who=(r.type==='d'?RW:R).A.map((row,k)=>row[t]===r.type?ev(k):null).filter(Boolean);
     S.push(mk('vpp',1,2,'ok','zahteva VPP',{programID:'parkirisce-v2g',eventName:`${r.type==='d'?'praznjenje':'polnjenje'}-${HOURS[t]}h`,intervals:[{intervalPeriod:{start:iso(t),duration:'PT1H'},payloads:[{type:'SETPOINT',values:[p]}]}],vozila:who},
       'VPP zahtevo razdeli na vozila in CSMS pošlje, katera vozila jo izvedejo.'));
+    if(r.half){
+      const k=RW.A.findIndex(row=>row[t]==='h');
+      S.push(mk('grid',0,1,'ok','sprememba zahteve',{cas:iso(t,30),moc_kW:-(r.n+1)*P,razlog:'odstopanje napovedi'},
+        `Ob ${HOURS[t]}.30 omrežje zahtevo poveča z ${r.n*P} na ${(r.n+1)*P} kW, do konca ure.`));
+      S.push(mk('vpp',1,2,'ok','popravek VPP',{eventName:`praznjenje-${HOURS[t]}h-popravek`,intervals:[{intervalPeriod:{start:iso(t,30),duration:'PT30M'},payloads:[{type:'SETPOINT',values:[-(r.n+1)*P]}]}],dodatnoVozilo:k>=0?ev(k):null},
+        k>=0?`VPP doda še ${ev(k)}, ki ima dovolj energije in še ni dvakrat praznilo.`:'VPP nima vozila, ki bi lahko dodatno oddajalo.'));
+    }
   };
-  const r=reqAt(sc,t);
+  const fin=()=>{S.forEach(m=>Object.assign(m,describe(m,i,t))); return S};
+  if(i>=sc.n||t>=R.depT[i]){ grid(); return fin() }
+  const a=R.A[i][t], prev=t?R.A[i][t-1]:undefined, want=RW.A[i][t], cap=capOf(i);
+  const kSoc=knowsSoc(i), kNeeds=knowsNeeds(i), dep=R.depT[i], last=t===dep-1;
+  const off=isOff(i,t), back=st.ev.offline&&i===OFF.i&&t===OFF.t+1;
+  const kindOf=x=>(x==='d'||x==='h')?'discharge':(x==='c'||x==='f')?'charge':'idle';
+  const isDis=x=>x==='d'||x==='h';
+  const noSocNote=v==='1.6'?'OCPP 1.6 pošlje energijo, SoC pa ne.':'Vozilo brez ISO 15118-20 SoC ne sporoča.';
+  const flex=()=>{
+    const soc=R.traj.map(rr=>rr[t]);
+    S.push(mk('vpp',2,1,v==='2.1'?'ok':'part','poročilo o prožnosti',
+      {parkirisce:'sluzbeno',vozila:sc.n,socZnan:v!=='1.6',casOdhoda:v==='1.6'?null:'08:00',energijaZaPolnjenje_kWh:v==='1.6'?null:Math.round(soc.reduce((s_,x)=>s_+Math.max(0,sc.target-x)*CAP/100,0)),praznjenjeMogoce_kW:Math.round(flexAt(t).dnCmd),rezerva_kWh:Math.round(flexAt(t).resCmd)},
+      'CSMS iz podatkov polnilnic sestavi poročilo, koliko prožnosti ima parkirišče, in ga pošlje VPP.',
+      v==='1.6'?'Brez SoC in časa odhoda VPP ne ve, koliko lahko ponudi.':v==='2.0.1'?'OCPP 2.0.1 ne podpira praznjenja, zato je ponudba samo polnjenje.':''));
+  };
+  const mv=(queued)=>S.push(Object.assign(mk('ocpp',3,2,kSoc?'ok':'part',queued?'MeterValues (čakalna vrsta)':'MeterValues',meterJ(i,queued?t-1:t),
+    queued?'Polnilnica je meritve med izpadom shranila in jih pošlje, ko je povezava spet vzpostavljena.':'Polnilnica ob koncu ure sporoči števce energije in SoC. To je dokaz, da je bila storitev izvedena.',kSoc?'':noSocNote),{wire:'MeterValues'}));
+  const scp=(kind,o={})=>{
+    const miss=kind==='discharge'&&!canDis(i);
+    const ex=o.upd?'CSMS po spremembi potreb pošlje nov urnik, da bo vozilo pred zgodnjim odhodom na ciljnem SoC.'
+      :kind==='discharge'?`CSMS polnilnici ukaže praznjenje s ${P} kW: način CentralSetpoint z negativnim setpoint −${P*1000} W.`
+      :kind==='charge'?(v==='2.1'?`CSMS polnilnici ukaže polnjenje s ${P} kW (način ChargingOnly).`:`CSMS polnilnici ukaže polnjenje z omejitvijo ${P*1000} W.`)
+      :(v==='2.1'?'Vozilo to uro miruje (način Idle).':'Vozilo to uro miruje (omejitev 0 W).');
+    const why=v!=='2.1'?`V OCPP ${v} tega ukaza ni.`:'Vozilo ne podpira praznjenja (ni ISO 15118-20).';
+    if(off){
+      S.push(Object.assign(mk('ocpp',2,3,'miss','SetChargingProfile',miss?{opomba:why}:scpJ(i,t,kind),'CSMS pošlje ukaz, polnilnica pa ni dosegljiva, zato ukaz ne pride do nje. Polnilnica nadaljuje z zadnjim urnikom, ki ga je prejela.','Polnilnica je brez povezave.'),{kind,offline:true}));
+      return;
+    }
+    S.push(Object.assign(mk('ocpp',2,3,miss?'miss':'ok','SetChargingProfile',miss?{opomba:why}:scpJ(i,t,kind),ex,miss?why:''),{kind,upd:!!o.upd}));
+    S.push(Object.assign(mk('ocpp',3,2,miss?'miss':'ok','SetChargingProfileResponse',miss?{opomba:'Brez ukaza ni odgovora.'}:{status:'Accepted'},'Polnilnica potrdi, da je urnik sprejela.',miss?'Ukaz ni bil poslan.':''),{kind}));
+  };
+  const allowed=()=>S.push(mk('ocpp',2,3,canDis(i)?'ok':'miss','NotifyAllowedEnergyTransfer',canDis(i)?{transactionId:txid(i),allowedEnergyTransfer:['AC_BPT']}:{opomba:v==='2.1'?'Vozilo dvosmernega prenosa ne podpira.':`Sporočila v OCPP ${v} ni.`},
+    'CSMS za to sejo dovoli dvosmerni prenos (AC_BPT). Brez dovoljenja polnilnica ne prazni.',canDis(i)?'':v==='2.1'?'Vozilo brez ISO 15118-20.':'Novo v OCPP 2.1.'));
+  grid();
   if(t===0){
-    S.push(mk('ocpp',3,2,v==='1.6'?'miss':'ok','TransactionEvent (Started)',v==='1.6'?{opomba:'OCPP 1.6 pozna StartTransaction, ki SoC ne prenese.'}:
-      {eventType:'Started',timestamp:iso(0,1),triggerReason:'CablePluggedIn',seqNo:0,transactionInfo:{transactionId:txid(i),chargingState:'EVConnected'},evse:{id:1,connectorId:1},meterValue:[{timestamp:iso(0,1),sampledValue:[{value:R.soc0[i],measurand:'SoC',unitOfMeasure:{unit:'Percent'}}]}]},
-      `Vozilo se priklopi. Polnilnica začne sejo in pošlje SoC ob priklopu (${R.soc0[i]} %).`,v==='1.6'?'V 1.6 je SoC ob priklopu neznan.':''));
-    const need=Math.round((sc.target-R.soc0[i])*CAP/100)*1000;
-    S.push(mk('ocpp',3,2,v==='1.6'?'miss':v==='2.0.1'?'part':'ok','NotifyEVChargingNeeds',
-      v==='1.6'?{opomba:'Sporočila v OCPP 1.6 ni.'}:v==='2.1'?
-      {evseId:1,timestamp:iso(0,1),chargingNeeds:{requestedEnergyTransfer:'AC_BPT',controlMode:'ScheduledControl',departureTime:'2026-10-29T08:00:00+01:00',v2xChargingParameters:{maxChargePower:P*1000,maxDischargePower:P*1000,minEnergyRequest:0,targetEnergyRequest:need,maxEnergyRequest:need}}}:
-      {evseId:1,timestamp:iso(0,1),chargingNeeds:{requestedEnergyTransfer:'AC_three_phase',departureTime:'2026-10-29T08:00:00+01:00',acChargingParameters:{energyAmount:need,evMinCurrent:6,evMaxCurrent:32,evMaxVoltage:400}}},
-      `Polnilnica preda potrebe vozila: odhod ob 8.00, ${need/1000} kWh do ${sc.target} %, v 2.1 tudi mejo praznjenja ${P} kW.`,
-      v==='1.6'?'VPP ne izve časa odhoda in potrebne energije.':v==='2.0.1'?'Brez mej praznjenja in dvosmernega načina.':''));
+    if(v==='1.6') S.push(Object.assign(mk('ocpp',3,2,'part','TransactionEvent (Started)',{connectorId:1,idTag:'FLOTA-'+pad(i+1),meterStart:0,timestamp:iso(0,1)},
+      'Vozilo se priklopi. OCPP 1.6 začne sejo s sporočilom StartTransaction, ki SoC ne vsebuje.','V 1.6 je SoC ob priklopu neznan.'),{wire:'StartTransaction'}));
+    else S.push(mk('ocpp',3,2,kSoc?'ok':'part','TransactionEvent (Started)',
+      {eventType:'Started',timestamp:iso(0,1),triggerReason:'CablePluggedIn',seqNo:0,transactionInfo:{transactionId:txid(i),chargingState:'EVConnected'},evse:{id:1,connectorId:1},...(kSoc?{meterValue:[{timestamp:iso(0,1),sampledValue:[{value:R.soc0[i],measurand:'SoC',unitOfMeasure:{unit:'Percent'}}]}]}:{})},
+      `Vozilo se priklopi. Polnilnica začne sejo${kSoc?` in pošlje SoC ob priklopu (${R.soc0[i]} %)`:''}.`,kSoc?'':'Vozilo SoC ne sporoča (ni ISO 15118-20).'));
+    const need=Math.round((sc.target-R.soc0[i])*CAP/100)*1000, depIso=`2026-10-29T${pad(dep<16&&cv(i)?HOURS[dep]:8)}:00:00+01:00`;
+    S.push(mk('ocpp',3,2,!kNeeds?'miss':canDis(i)?'ok':'part','NotifyEVChargingNeeds',
+      !kNeeds?{opomba:v==='1.6'?'Sporočila v OCPP 1.6 ni.':'Vozilo brez ISO 15118 potreb ne sporoča.'}:canDis(i)?
+      {evseId:1,timestamp:iso(0,1),chargingNeeds:{requestedEnergyTransfer:'AC_BPT',controlMode:'ScheduledControl',departureTime:depIso,v2xChargingParameters:{maxChargePower:P*1000,maxDischargePower:P*1000,minEnergyRequest:0,targetEnergyRequest:need,maxEnergyRequest:need}}}:
+      {evseId:1,timestamp:iso(0,1),chargingNeeds:{requestedEnergyTransfer:'AC_three_phase',departureTime:depIso,acChargingParameters:{energyAmount:need,evMinCurrent:6,evMaxCurrent:32,evMaxVoltage:400}}},
+      `Polnilnica preda potrebe vozila: odhod, ${need/1000} kWh do ${sc.target} %${canDis(i)?`, v 2.1 tudi mejo praznjenja ${P} kW`:''}.`,
+      !kNeeds?(v==='1.6'?'VPP ne izve časa odhoda in potrebne energije.':'Vozilo potreb ne sporoča.'):v==='2.0.1'?'Brez mej praznjenja in dvosmernega načina.':!canDis(i)?'Vozilo ne podpira praznjenja.':''));
     flex(); scp(kindOf(a)); mv();
+  } else if(off){
+    if(a!==prev||isDis(want)) scp(isDis(want)?'discharge':kindOf(a));
+  } else if(back){
+    if(v==='1.6') S.push(Object.assign(mk('ocpp',3,2,'ok','StatusNotification',{connectorId:1,errorCode:'NoError',status:'Charging',timestamp:iso(t,0)},'Polnilnica se znova poveže in sporoči stanje priključka.'),{wire:'StatusNotification'}));
+    else S.push(mk('ocpp',3,2,'ok','TransactionEvent (Updated)',{eventType:'Updated',timestamp:iso(t,0),triggerReason:'Trigger',seqNo:t,offline:true,transactionInfo:{transactionId:txid(i),chargingState:'SuspendedEVSE'}},
+      'Polnilnica se znova poveže. Dogodek seje je označen z offline: true, da CSMS ve, da je bil shranjen med izpadom.'));
+    mv(true);
+    if(a!==prev||isDis(a))scp(kindOf(a)); mv();
   } else if(r&&r.type==='d'){
-    grid(r);
-    if(want==='d'||a==='d'){
-      S.push(mk('ocpp',2,3,v==='2.1'?'ok':'miss','NotifyAllowedEnergyTransfer',v==='2.1'?{transactionId:txid(i),allowedEnergyTransfer:['AC_BPT']}:{opomba:`Sporočila v OCPP ${v} ni.`},
-        'CSMS za to sejo dovoli dvosmerni prenos (AC_BPT). Brez dovoljenja polnilnica ne prazni.',v==='2.1'?'':'Novo v OCPP 2.1.'));
-      scp('discharge');
+    if(isDis(want)||isDis(a)){
+      allowed();
+      if(a==='h'||want==='h'){
+        if(canDis(i)){
+          S.push(Object.assign(mk('ocpp',2,3,'ok','UpdateDynamicSchedule',{chargingProfileId:300+t,scheduleUpdate:{setpoint:-P*1000,dischargeLimit:-P*1000}},
+            `Ob ${HOURS[t]}.30 CSMS vozilu v dinamičnem načinu ISO 15118-20 pošlje nov setpoint −${P} kW, brez celega novega urnika.`),{kind:'discharge'}));
+          S.push(mk('ocpp',3,2,'ok','UpdateDynamicScheduleResponse',{status:'Accepted'},'Polnilnica potrdi nov setpoint.'));
+        } else scp('discharge');
+      } else scp('discharge');
     } else if(a!==prev) scp(kindOf(a));
     mv();
-  } else if(r&&r.type==='c'){ grid(r); if(a!==prev||a==='c')scp(kindOf(a)); mv(); }
-  else if(t===15){
-    scp(kindOf(a)); mv();
-    S.push(mk('ocpp',3,2,v==='1.6'?'miss':'ok','TransactionEvent (Ended)',v==='1.6'?{opomba:'OCPP 1.6 pozna StopTransaction brez končnega SoC.'}:
-      {eventType:'Ended',timestamp:iso(15,59),triggerReason:'EVCommunicationLost',seqNo:16,transactionInfo:{transactionId:txid(i),stoppedReason:'EVDisconnected'},meterValue:[{timestamp:iso(15,59),sampledValue:[{value:Math.round(R.traj[i][15]),measurand:'SoC',unitOfMeasure:{unit:'Percent'}}]}]},
-      `Vozilo odpelje. Končni SoC (${Math.round(R.traj[i][15])} %) pokaže, ali je doseglo cilj ${sc.target} %.`,v==='1.6'?'Končni SoC v 1.6 ni sporočen.':''));
-  } else { if(a!==prev)scp(kindOf(a)); flex(); mv(); }
-  S.forEach(m=>Object.assign(m,describe(m,i,t)));
-  return S;
+  } else if(r&&r.type==='c'){ if(a!==prev||a==='c')scp(kindOf(a)); mv(); }
+  else if(last){ scp(kindOf(a)); mv(); }
+  else {
+    if(st.ev.early&&i===EARLY.i&&t===EARLY.at){
+      S.push(Object.assign(mk('ocpp',3,2,kNeeds?'ok':'miss','NotifyEVChargingNeeds',kNeeds?{evseId:1,timestamp:iso(t,10),chargingNeeds:{requestedEnergyTransfer:canDis(i)?'AC_BPT':'AC_three_phase',departureTime:'2026-10-29T05:00:00+01:00'}}:{opomba:v==='1.6'?'Sporočila v OCPP 1.6 ni.':'Vozilo potreb ne sporoča.'},
+        'Voznik v aplikaciji vozila spremeni odhod na 5.00. Polnilnica nove potrebe pošlje CSMS.',kNeeds?'':'Sprememba ne pride do platforme; CSMS izve šele, ko vozilo odpelje.'),{upd:true}));
+      if(kNeeds)scp('charge',{upd:true}); else if(a!==prev)scp(kindOf(a));
+    } else if(a!==prev)scp(kindOf(a));
+    flex(); mv();
+  }
+  if(last){
+    let imp=0; for(let k=0;k<=t;k++){const e=R.exec[i][k].e; if(e>0)imp+=e*CAP/100}
+    if(v==='1.6') S.push(Object.assign(mk('ocpp',3,2,'part','TransactionEvent (Ended)',{transactionId:1028+i,meterStop:Math.round(imp*1000),timestamp:iso(t,59),reason:'EVDisconnected'},
+      `Vozilo odpelje. OCPP 1.6 sejo zaključi s StopTransaction, končnega SoC ne pošlje.`,'Končni SoC v 1.6 ni sporočen.'),{wire:'StopTransaction'}));
+    else S.push(mk('ocpp',3,2,kSoc?'ok':'part','TransactionEvent (Ended)',
+      {eventType:'Ended',timestamp:iso(t,59),triggerReason:'EVCommunicationLost',seqNo:16,transactionInfo:{transactionId:txid(i),stoppedReason:'EVDisconnected'},...(kSoc?{meterValue:[{timestamp:iso(t,59),sampledValue:[{value:Math.round(R.traj[i][t]),measurand:'SoC',unitOfMeasure:{unit:'Percent'}}]}]}:{})},
+      `Vozilo odpelje ob ${depLbl(dep)}.${kSoc?` Končni SoC (${Math.round(R.traj[i][t])} %) pokaže, ali je doseglo cilj ${sc.target} %.`:''}`,kSoc?'':'Končni SoC ni sporočen.'));
+  }
+  return fin();
 }
 
 /* ---------- what each message carries, in plain words ---------- */
 function describe(m,i,t){
-  const v=st.ver, sc=st.sc, soc=Math.round(R.traj[i][t]), soc0=R.soc0[i], no16=v==='1.6';
-  let imp=0,exp=0; for(let k=0;k<=t;k++){const e=R.exec[i][k].e*CAP/100; if(e>0)imp+=e; else exp-=e}
+  const v=st.ver, sc=st.sc, gone=i>=sc.n||t>=R.depT[i];
+  const soc=gone?0:Math.round(R.traj[i][t]), soc0=gone?0:R.soc0[i], kSoc=!gone&&knowsSoc(i), kNeeds=!gone&&knowsNeeds(i);
+  let imp=0,exp=0; if(!gone)for(let k=0;k<=t;k++){const e=R.exec[i][k].e*CAP/100; if(e>0)imp+=e; else exp-=e}
   const D=(title,when,data,lost)=>({title,when,data:data.filter(x=>x[1]!==undefined),lost:lost||''});
-  const n=m.name;
-  if(n==='TransactionEvent (Started)') return D('Začetek seje','ob priklopu vozila',[['vozilo',ev(i)],['priklop','16.00'],['SoC ob priklopu',no16?null:soc0+' %'],['seja',txid(i)]],no16?'OCPP 1.6 začne sejo (StartTransaction), stanja baterije pa ne prenese.':'');
-  if(n==='NotifyEVChargingNeeds'){const need=Math.round((sc.target-soc0)*CAP/100);
-    return D('Potrebe vozila','ob priklopu in ob vsaki spremembi potreb',[['odhod',no16?null:'08.00'],['potrebna energija',no16?null:need+' kWh'],['cilj',no16?null:sc.target+' %'],['polnjenje do',no16?null:P+' kW'],['oddaja do',v==='2.1'?P+' kW':null],['način',v==='2.1'?'dvosmerni':v==='2.0.1'?'samo polnjenje':null]],
-      no16?'VPP ne izve, kdaj vozilo odpelje in koliko energije potrebuje.':v==='2.0.1'?'Meja in način praznjenja se ne preneseta.':'');}
-  if(n==='poročilo o prožnosti'){const f=flexAt(t); const toGo=Math.round(R.traj.reduce((s_,r_)=>s_+(sc.target-(t?r_[t-1]:sc.soc0))*CAP/100,0));
-    return D('Prožnost parkirišča','ob priklopu in vsako uro',[['vozil',String(sc.n)],['lahko porabi',(f.est?'≈ ':'')+'+'+Math.round(f.up)+' kW'],['lahko odda',v==='2.1'?'−'+Math.round(f.dnCmd)+' kW':null],['do cilja skupaj',no16?null:toGo+' kWh']],
-      no16?'Brez SoC je prožnost le ocena iz predpostavke o priklopu.':v==='2.0.1'?'Praznjenja ni mogoče ponuditi, ker ga OCPP 2.0.1 ne more ukazati.':'');}
-  if(n==='zahteva omrežja'){const r=reqAt(sc,t); return D('Zahteva omrežja','ob aktivaciji storitve',[['interval',slot(t)],['moč',kw(r.type==='d'?-r.n*P:r.n*P)],['vozil',String(r.n)]]);}
-  if(n==='zahteva VPP'){const r=reqAt(sc,t), who=(r.type==='d'?RW:R).A.map((row,k)=>row[t]===r.type?ev(k):null).filter(Boolean);
-    return D('Razdelitev na vozila','ob vsaki zahtevi omrežja',[['skupaj',kw(r.type==='d'?-r.n*P:r.n*P)],['vozila',who.slice(0,3).join(', ')+(who.length>3?' …':'')||'—'],['na vozilo',(r.type==='d'?'−':'+')+P+' kW']]);}
-  if(n==='NotifyAllowedEnergyTransfer') return D('Dovoljenje za praznjenje','pred prvim praznjenjem v seji',[['prenos',v==='2.1'?'dvosmerni (AC_BPT)':null],['seja',txid(i)]],v==='2.1'?'':`OCPP ${v} nima dovoljenja za dvosmerni prenos.`);
-  if(n==='SetChargingProfile'){const k=m.kind, miss=m.status==='miss';
-    return D('Ukaz moči','ob vsaki spremembi moči',[['moč',miss?null:k==='discharge'?'−'+P+' kW':k==='charge'?'+'+P+' kW':'0 kW'],['način',miss?null:v==='2.1'?{discharge:'CentralSetpoint',charge:'ChargingOnly',idle:'Idle'}[k]:'omejitev moči'],['velja',slot(t)],['meja oddaje',k==='discharge'&&v==='2.1'?P+' kW':undefined]],miss?`OCPP ${v} nima ukaza za oddajo energije v omrežje.`:'');}
+  const n=m.name, r=reqAt(sc,t);
+  if(n==='TransactionEvent (Started)') return D('Začetek seje','ob priklopu vozila',[['vozilo',ev(i)],['priklop','16.00'],['SoC ob priklopu',kSoc?soc0+' %':null],['seja',v==='1.6'?'StartTransaction':txid(i)]],v==='1.6'?'OCPP 1.6 začne sejo (StartTransaction), stanja baterije pa ne prenese.':kSoc?'':'Vozilo SoC ne sporoča (ni ISO 15118-20).');
+  if(n==='NotifyEVChargingNeeds'&&m.upd) return D('Nove potrebe vozila','ob 23.00, ko voznik spremeni načrt',[['nov odhod',kNeeds?'05.00':null],['prej','08.00'],['cilj',kNeeds?sc.target+' %':null]],kNeeds?'':'Platforma za zgodnji odhod ne izve, zato vozilo odpelje nedopolnjeno.');
+  if(n==='NotifyEVChargingNeeds'){const need=Math.round((sc.target-soc0)*CAP/100), dl=cv(i)?depLbl(R.depT[i]):'08.00';
+    return D('Potrebe vozila','ob priklopu in ob vsaki spremembi potreb',[['odhod',kNeeds?dl:null],['potrebna energija',kNeeds?need+' kWh':null],['cilj',kNeeds?sc.target+' %':null],['polnjenje do',kNeeds?P+' kW':null],['oddaja do',canDis(i)?P+' kW':null],['način',canDis(i)?'dvosmerni':kNeeds?'samo polnjenje':null]],
+      !kNeeds?(v==='1.6'?'VPP ne izve, kdaj vozilo odpelje in koliko energije potrebuje.':'Vozilo brez ISO 15118 potreb ne sporoča.'):v==='2.0.1'?'Meja in način praznjenja se ne preneseta.':!canDis(i)?'Vozilo ne podpira praznjenja, meja oddaje manjka.':'');}
+  if(n==='poročilo o prožnosti'){const f=flexAt(t); const toGo=Math.round(R.traj.reduce((s_,r_,k)=>s_+(t<R.depT[k]?Math.max(0,sc.target-(t?r_[t-1]:R.soc0[k]))*CAP/100:0),0));
+    return D('Prožnost parkirišča','ob priklopu in vsako uro',[['vozil',String(sc.n)],['lahko porabi',(f.est?'≈ ':'')+'+'+Math.round(f.up)+' kW'],['lahko odda',v==='2.1'?kw(-f.dnCmd):null],['rezerva do 8.00',v==='2.1'?Math.round(f.resCmd)+' kWh':null],['do cilja skupaj',v==='1.6'?null:toGo+' kWh']],
+      v==='1.6'?'Brez SoC je prožnost le ocena iz predpostavke o priklopu.':v==='2.0.1'?'Praznjenja ni mogoče ponuditi, ker ga OCPP 2.0.1 ne more ukazati.':'');}
+  if(n==='zahteva omrežja') return D('Zahteva omrežja','ob aktivaciji storitve',[['interval',slot(t)],['moč',kw(r.half?-r.n*P:reqKW(r))],['vozil',String(r.n)]]);
+  if(n==='sprememba zahteve') return D('Sprememba zahteve',`ob ${HOURS[t]}.30, sredi ure`,[['nova moč',kw(-(r.n+1)*P)],['prej',kw(-r.n*P)],['velja',`${HOURS[t]}.30–${(HOURS[t]+1)%24}.00`]]);
+  if(n==='popravek VPP'){const k=RW.A.findIndex(row=>row[t]==='h'); return D('Popravek razdelitve','takoj po spremembi',[['dodatno vozilo',k>=0?ev(k):'—'],['na vozilo','−'+P+' kW'],['od',`${HOURS[t]}.30`]],k>=0?'':'Nobeno vozilo nima dovolj energije za dodatno oddajo.');}
+  if(n==='zahteva VPP'){const who=(r.type==='d'?RW:R).A.map((row,k)=>row[t]===r.type?ev(k):null).filter(Boolean);
+    return D('Razdelitev na vozila','ob vsaki zahtevi omrežja',[['skupaj',kw(r.half?-r.n*P:reqKW(r))],['vozila',who.slice(0,3).join(', ')+(who.length>3?' …':'')||'—'],['na vozilo',(r.type==='d'?'−':'+')+P+' kW']]);}
+  if(n==='NotifyAllowedEnergyTransfer') return D('Dovoljenje za praznjenje','pred praznjenjem v seji',[['prenos',canDis(i)?'dvosmerni (AC_BPT)':null],['seja',txid(i)]],canDis(i)?'':v==='2.1'?'Vozilo dvosmernega prenosa ne podpira.':`OCPP ${v} nima dovoljenja za dvosmerni prenos.`);
+  if(n==='UpdateDynamicSchedule') return D('Hiter popravek moči',`ob ${HOURS[t]}.30`,[['nov setpoint','−'+P+' kW'],['velja od',`${HOURS[t]}.30`],['način','dinamični (ISO 15118-20)']]);
+  if(n==='UpdateDynamicScheduleResponse') return D('Potrditev popravka','takoj po popravku',[['odgovor','sprejeto']]);
+  if(n==='SetChargingProfile'){const k=m.kind, miss=m.status==='miss'&&!m.offline;
+    return D(m.upd?'Nov urnik pred zgodnjim odhodom':'Ukaz moči',m.offline?'ukaz ni dostavljen':m.upd?'ob spremembi potreb':'ob vsaki spremembi moči',[['moč',miss?null:k==='discharge'?'−'+P+' kW':k==='charge'?'+'+P+' kW':'0 kW'],['način',miss?null:v==='2.1'?{discharge:'CentralSetpoint',charge:'ChargingOnly',idle:'Idle'}[k]:'omejitev moči'],['velja',m.upd?'do 05.00':slot(t)],['meja oddaje',k==='discharge'&&v==='2.1'&&!miss?P+' kW':undefined]],
+      m.offline?'Polnilnica je brez povezave, zato ukaz ne pride do nje.':miss?(v==='2.1'?'Vozilo ne podpira praznjenja.':`OCPP ${v} nima ukaza za oddajo energije v omrežje.`):'');}
   if(n==='SetChargingProfileResponse') return D('Potrditev ukaza','takoj po ukazu',[['odgovor',m.status==='miss'?null:'sprejeto']],m.status==='miss'?'Ker ukaza ni, tudi potrditve ni.':'');
-  if(n==='MeterValues') return D('Meritve','ob koncu ure (lahko pogosteje)',[['prejeto',Math.round(imp)+' kWh'],['oddano',v==='2.1'?Math.round(exp)+' kWh':null],['SoC',no16?null:soc+' %']],no16?'Stanje baterije se ne sporoči.':'');
-  if(n==='TransactionEvent (Ended)') return D('Konec seje','ob odklopu vozila',[['končni SoC',no16?null:soc+' %'],['prejeto skupaj',Math.round(imp)+' kWh'],['oddano skupaj',Math.round(exp)+' kWh']],no16?'Končni SoC se ne sporoči (StopTransaction).':'');
+  if(n==='StatusNotification') return D('Povezava spet deluje','ob vrnitvi povezave',[['stanje','polni'],['napaka','ni']],'OCPP 1.6 nima dogodka seje z oznako offline.');
+  if(n==='TransactionEvent (Updated)') return D('Povezava spet deluje','ob vrnitvi povezave',[['shranjeno med izpadom','da (offline: true)'],['seja',txid(i)]]);
+  if(n==='MeterValues (čakalna vrsta)'){let ip=0,ep=0; for(let k=0;k<t;k++){const e=R.exec[i][k].e*CAP/100; if(e>0)ip+=e; else ep-=e}
+    return D('Zamujene meritve','takoj po vrnitvi povezave',[['za uro',slot(t-1)],['prejeto',Math.round(ip)+' kWh'],['oddano',v==='2.1'?Math.round(ep)+' kWh':null],['SoC',kSoc?Math.round(R.traj[i][t-1])+' %':null]],kSoc?'':'SoC se ne sporoči.');}
+  if(n==='MeterValues') return D('Meritve','ob koncu ure (lahko pogosteje)',[['prejeto',Math.round(imp)+' kWh'],['oddano',v==='2.1'?Math.round(exp)+' kWh':null],['SoC',kSoc?soc+' %':null]],kSoc?'':v==='1.6'?'Stanje baterije se ne sporoči.':'Vozilo SoC ne sporoča.');
+  if(n==='TransactionEvent (Ended)') return D('Konec seje',`ob odklopu vozila (${depLbl(R.depT[i])})`,[['končni SoC',kSoc?soc+' %':null],['prejeto skupaj',Math.round(imp)+' kWh'],['oddano skupaj',Math.round(exp)+' kWh']],v==='1.6'?'Končni SoC se ne sporoči (StopTransaction).':kSoc?'':'Končni SoC se ne sporoči.');
   return D(n,'',[]);
+}
+
+/* ---------- message counter and OCPP-J frames for the whole night ---------- */
+const wireOf=m=>m.wire||m.name.replace(/ \(.*\)$/,'');
+const UUID='0'.repeat(36);
+function fleetFrames(){
+  const out=[];
+  for(let t=0;t<16;t++) for(let i=0;i<st.sc.n;i++){
+    if(t>=R.depT[i])continue;
+    buildSteps(t,i).forEach(m=>{ if(m.type!=='ocpp'||m.status==='miss')return; out.push({t,i,m}) });
+  }
+  return out;
+}
+function fleetStats(){
+  if(STATS[st.ver])return STATS[st.ver];
+  let calls=0,bytes=0; const by={};
+  fleetFrames().forEach(({m})=>{
+    const resp=/Response$/.test(m.name), act=wireOf(m);
+    const b=resp?JSON.stringify([3,UUID,m.payload]).length:JSON.stringify([2,UUID,act,m.payload]).length+(/^(SetChargingProfile|UpdateDynamicSchedule)$/.test(m.name)?0:JSON.stringify([3,UUID,{}]).length);
+    if(!resp)calls++; bytes+=b; const k=act.replace('Response',''); by[k]=by[k]||{n:0,b:0}; if(!resp)by[k].n++; by[k].b+=b;
+  });
+  return STATS[st.ver]={calls,msgs:calls*2,bytes,by};
 }
 
 /* ---------- what else could be sent this hour, and under which condition ---------- */
 const VRANK={'1.6':0,'2.0.1':1,'2.1':2};
 function extras(t){
-  const v=st.ver, r=reqAt(st.sc,t), i=focusAt(t), a=R.A[i][t], prev=t?R.A[i][t-1]:undefined, X=[];
+  const v=st.ver, r=reqAt(st.sc,t), i=focusAt(t), a=R.A[i]?R.A[i][t]:null, prev=t&&R.A[i]?R.A[i][t-1]:undefined, X=[];
   const add=(name,title,what,cond,min,state)=>X.push({name,title,what,cond,min,state:VRANK[v]>=VRANK[min]?state:'ver'});
+  if(st.ev.offline&&t===OFF.t) add('SetChargingProfile · urnik za celo noč','Urnik vnaprej','urnik moči z več obdobji za vso noč, poslan že ob priklopu','polnilnica ga izvede tudi brez povezave; za praznjenje je potreben OCPP 2.1','2.1','met');
   if(r&&r.type==='d'&&v!=='2.1') add('SetChargingProfile','Ukaz za praznjenje','moč −'+P+' kW za izbrana vozila','CSMS in polnilnica z OCPP 2.1 (način CentralSetpoint), vozilo z ISO 15118-20','2.1','met');
+  if(r&&r.type==='d'&&v==='2.1'&&i<st.sc.n&&capOf(i)!=='v2g') add('NotifyAllowedEnergyTransfer','Praznjenje tega vozila','dovoljenje za dvosmerni prenos AC_BPT','vozilo mora podpirati ISO 15118-20; to vozilo ga ne','2.1','no');
   if(v==='1.6') add('MeterValues · SoC','Stanje baterije','SoC ob priklopu in med polnjenjem','OCPP 2.0.1 ali novejši in vozilo, ki SoC sporoča prek ISO 15118','2.0.1','met');
-  if(r) add('UpdateDynamicSchedule','Hiter popravek moči','nova nastavitev moči (kW) brez pošiljanja celega urnika','vozilo dela v dinamičnem načinu ISO 15118-20 in zahteva se med uro spremeni','2.1','dep');
-  if(r&&r.type==='d') add('AFRRSignal','Signal sekundarne regulacije','vrednost signala aFRR vsake 4 s; polnilnica jo preslika v moč','VPP sodeluje na trgu aFRR; v tem scenariju so zahteve urne, zato ne','2.1','no');
+  if(st.ev.early&&t===EARLY.at&&v==='1.6') add('NotifyEVChargingNeeds','Nove potrebe vozila','nov čas odhoda 05.00','voznik spremeni načrt; sporočilo obstaja od OCPP 2.0.1 naprej','2.0.1','met');
+  if(r&&!(st.ev.change&&t===CHGT&&v==='2.1')) add('UpdateDynamicSchedule','Hiter popravek moči','nova nastavitev moči (kW) brez pošiljanja celega urnika',st.ev.change&&t===CHGT?'zahteva se sredi ure spremeni; vozilo dela v dinamičnem načinu ISO 15118-20':'vozilo dela v dinamičnem načinu ISO 15118-20 in zahteva se med uro spremeni','2.1',st.ev.change&&t===CHGT?'met':'dep');
+  if(r&&r.type==='d') add('AFRRSignal','Signal sekundarne regulacije','vrednost signala aFRR vsakih nekaj sekund; polnilnica jo preslika v moč','VPP sodeluje na trgu aFRR (glej pogled Znotraj ure)','2.1','no');
   if(r) add('OpenPeriodicEventStream','Pogoste meritve','moč in SoC vsakih nekaj sekund kot dokaz izvedbe','trg zahteva dokaz z ločljivostjo, finejšo od ene ure','2.1','dep');
   const big=Math.abs(R.flow[t].net)>=.75*st.sc.n*P;
   add('SetDERControl','Omejitev za distributerja','največja moč odjema ali oddaje, frekvenčni odziv','distributer zahteva omejitev na priključku'+(big?'; ta ura je močno obremenjena':''),'2.1',big?'met':'no');
-  add('NotifyEVChargingNeeds','Nove potrebe vozila','nov čas odhoda ali potrebna energija','voznik spremeni načrt, npr. odpelje prej','2.0.1','dep');
+  if(!(st.ev.early&&t===EARLY.at)) add('NotifyEVChargingNeeds','Nove potrebe vozila','nov čas odhoda ali potrebna energija','voznik spremeni načrt, npr. odpelje prej (dogodek Zgodnji odhod)','2.0.1','dep');
   if(t>0&&a!==prev) add('TransactionEvent (Updated)','Sprememba stanja seje','novo stanje polnjenja in SoC','na polnilnici je nastavljeno sprožilo ob spremembi stanja','2.0.1','met');
   if(!r) add('GetCompositeSchedule','Preverjanje urnika','urnik moči, ki ga polnilnica dejansko izvaja','CSMS želi potrditi, da je urnik pravilno uveljavljen','1.6','met');
   return X;
 }
 const STT={met:'pogoj izpolnjen',dep:'odvisno od vozila ali trga',no:'pogoj ni izpolnjen',ver:'potrebuje OCPP '};
 function kvsHtml(data){return data.map(([k,v])=>v===null?`<span class="kvp no"><i>${k}</i>ni</span>`:`<span class="kvp"><i>${k}</i>${v}</span>`).join('')}
+function cardHtml(m,k,pressed,tag='button'){
+  const col=m.status==='miss'?'var(--bad)':COL[LANES[m.from].key];
+  return `<${tag} ${tag==='button'?'type="button"':''} class="dcard ${m.status==='miss'?'miss':''}" data-k="${k}" aria-pressed="${pressed}"><span class="dnum" style="background:${col}">${m.status==='miss'?'✕':k+1}</span><span><span class="dhead"><b>${m.title}</b><span class="when">${LANES[m.from].name} → ${LANES[m.to].name} · ${m.when}</span></span><div class="kvs">${kvsHtml(m.data)}</div>${m.lost?`<div class="lost">${m.lost}</div>`:''}</span></${tag}>`;
+}
 function renderData(){
   const X=extras(st.t);
   $('n-sent').textContent=STEPS.length; $('n-extra').textContent=X.length;
   $('tab-sent').setAttribute('aria-selected',st.tab!=='extra'); $('tab-extra').setAttribute('aria-selected',st.tab==='extra');
   $('data-sub').textContent=`${ev(focusAt(st.t))} · OCPP ${st.ver}`;
+  $('m-pos').textContent=st.cur>=0?`${st.cur+1} / ${STEPS.length}`:`${STEPS.length} sporočil`;
   if(st.tab==='extra'){
     $('dlist').innerHTML=X.map((x,k)=>`<button type="button" class="dcard" data-x="${k}"><span class="dnum" style="background:var(--muted)">+</span><span><span class="dhead"><b>${x.title}</b><span class="nm">${x.name}</span><span class="stt ${x.state}">${x.state==='ver'?STT.ver+'≥ '+x.min:STT[x.state]}</span></span><div class="cond"><i>vsebina:</i> ${x.what}</div><div class="cond"><i>kdaj:</i> ${x.cond}</div></span></button>`).join('');
   } else {
-    $('dlist').innerHTML=STEPS.map((m,k)=>{const col=m.status==='miss'?'var(--bad)':COL[LANES[m.from].key]; const now=st.animStep>=0&&k===st.animStep;
-      return `<button type="button" class="dcard ${m.status==='miss'?'miss':''}" data-k="${k}" aria-pressed="${now}"><span class="dnum" style="background:${col}">${m.status==='miss'?'✕':k+1}</span><span><span class="dhead"><b>${m.title}</b><span class="when">${LANES[m.from].name} → ${LANES[m.to].name} · ${m.when}</span></span><div class="kvs">${kvsHtml(m.data)}</div>${m.lost?`<div class="lost">${m.lost}</div>`:''}</span></button>`}).join('');
+    const cur=st.cur>=0?st.cur:st.animStep;
+    $('dlist').innerHTML=STEPS.map((m,k)=>cardHtml(m,k,cur>=0&&k===cur)).join('');
   }
 }
 const protoName=m=>m.type==='ocpp'?'OCPP '+st.ver:m.type==='vpp'?'vmesnik VPP–CSMS (slog OpenADR 3.0)':'zahteva omrežja';
@@ -604,24 +855,31 @@ function drawScene(){
   // stations + vans
   const fi=focusAt(t);
   for(let k=0;k<N;k++){
-    const x=XS(k), x_=R.exec[k][t], a=x_.a, flowing=x_.e!==0, dis=x_.e<0, fail=failedAt(k,t), soc=R.traj[k][t];
+    const x=XS(k), x_=R.exec[k][t], a=x_.a, flowing=x_.e!==0, dis=x_.e<0, fail=failedAt(k,t), soc=R.traj[k][t], gone=x_.gone, off=x_.off||isOff(k,t), capk=capOf(k);
     const col=dis?'var(--discharge)':'var(--charge)', scol=flowing?(dis?'var(--scr-d)':'var(--scr-c)'):'var(--scr-0)';
     const led=fail?'var(--bad)':flowing?col:'#22c55e';
     const plug=`M${x+10*z} ${CY+30*z} C${x+26*z} ${CY+44*z} ${x+26*z} ${VY} ${x+14*z} ${VY+8}`;
     let g=`<rect x="${x-sp/2+2}" y="${CY-24}" width="${sp-4}" height="${VY+70-CY+24}" fill="transparent"/>`;
-    g+=`<line x1="${x}" y1="${BUS}" x2="${x}" y2="${CY}" stroke="var(--line2)" stroke-width="3"/><path d="${plug}" fill="none" stroke="var(--line2)" stroke-width="3.5"/>`;
+    g+=`<line x1="${x}" y1="${BUS}" x2="${x}" y2="${CY}" stroke="var(--line2)" stroke-width="3"/>${gone?'':`<path d="${plug}" fill="none" stroke="var(--line2)" stroke-width="3.5"/>`}`;
     if(flowing){const cls='flow'+(dis?' rev':'')+(a==='f'?' slow':''); g+=`<line class="${cls}" x1="${x}" y1="${BUS}" x2="${x}" y2="${CY}" stroke="${col}" stroke-width="3"/><path class="${cls}" d="${plug}" stroke="${col}" stroke-width="3"/>`}
     if(fail)g+=`<path d="${plug}" fill="none" stroke="var(--bad)" stroke-width="2.2" stroke-dasharray="4 4"/>`;
     g+=`<circle cx="${x}" cy="${BUS}" r="3.5" fill="var(--paper)" stroke="var(--ink2)" stroke-width="1.4"/>`;
     // charger pedestal with screen and status light
     g+=`<g transform="translate(${x} ${CY}) scale(${z})">
-      <rect class="hl" x="-14" y="0" width="28" height="58" rx="6" fill="var(--paper)" stroke="${fail?'var(--bad)':'var(--line2)'}" stroke-width="1.4"/>
-      <rect x="-14" y="0" width="28" height="5" rx="2.5" fill="${fail?'var(--bad)':'var(--cs)'}"/>
+      <rect class="hl" x="-14" y="0" width="28" height="58" rx="6" fill="var(--paper)" stroke="${off?'#9aa6b6':fail?'var(--bad)':'var(--line2)'}" stroke-width="1.4" ${off?'stroke-dasharray="3 3"':''}/>
+      <rect x="-14" y="0" width="28" height="5" rx="2.5" fill="${off?'#9aa6b6':fail?'var(--bad)':'var(--cs)'}"/>
       <rect x="-10" y="9" width="20" height="14" rx="2.5" fill="var(--screen)"/>
       <text x="0" y="19.5" text-anchor="middle" font-size="8.5" font-weight="700" class="mono" fill="${scol}">${flowing?(dis?'−':'+')+Math.round(Math.abs(x_.e)*CAP/100):'0'}</text>
-      <circle cx="0" cy="31" r="2.6" fill="${led}"/>
+      <circle cx="0" cy="31" r="2.6" fill="${off||gone?'#9aa6b6':led}"/>
       <rect x="-6" y="40" width="12" height="9" rx="2" fill="var(--sheet)" stroke="var(--line2)"/>
       <rect x="-17" y="57" width="34" height="3.5" rx="1.5" fill="var(--line2)"/></g>`;
+    if(off)g+=`<g transform="translate(${x} ${CY-9}) scale(${z})"><rect x="-27" y="-7" width="54" height="13" rx="4" fill="var(--bad-bg)" stroke="var(--bad)" stroke-width=".8"/><text x="0" y="2.6" text-anchor="middle" font-size="7.5" font-weight="700" fill="var(--bad)">brez povezave</text></g>`;
+    if(gone){
+      g+=`<g transform="translate(${x} ${VY+4}) scale(${z})"><rect x="-33" y="0" width="66" height="37" rx="6" fill="none" stroke="var(--line2)" stroke-width="1.3" stroke-dasharray="4 4"/><text x="0" y="22" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--muted)">odpeljal</text></g>`;
+      g+=`<text x="${x}" y="${VY+58}" text-anchor="middle" font-size="${Math.max(8.5,10.5*z)}" font-weight="700" class="mono" fill="var(--muted)">${N>14?String(k+1):ev(k)}</text><text x="${x}" y="${VY+72}" text-anchor="middle" font-size="${Math.max(8.5,10.5*z)}" font-weight="700" class="mono" fill="var(--muted)">${depLbl(R.depT[k])}</text>`;
+      s+=hit('ev',k,`${ev(k)}, odpeljal`,g); continue;
+    }
+    if(capk!=='v2g')g+=`<text x="${x-6*z}" y="${VY-2}" text-anchor="middle" font-size="${Math.max(6.5,7.5*z)}" font-weight="700" fill="var(--muted)">${CAPSHORT[capk]}</text>`;
     // van
     const edge=fail?'var(--bad)':'var(--ink2)';
     g+=`<g transform="translate(${x} ${VY+4}) scale(${z})"><g transform="translate(-33 0)">
@@ -634,78 +892,94 @@ function drawScene(){
       <circle cx="13" cy="32" r="5.6" fill="var(--ink)"/><circle cx="53" cy="32" r="5.6" fill="var(--ink)"/><circle cx="13" cy="32" r="2" fill="#cbd3de"/><circle cx="53" cy="32" r="2" fill="#cbd3de"/></g></g>`;
     const fs=Math.max(8.5,10.5*z);
     g+=`<text x="${x}" y="${VY+58}" text-anchor="middle" font-size="${fs}" font-weight="700" class="mono" fill="${k===fi?'var(--csms)':'var(--ink2)'}">${N>14?String(k+1):ev(k)}</text>`;
-    g+=`<text x="${x}" y="${VY+72}" text-anchor="middle" font-size="${fs}" font-weight="700" class="mono" fill="${fail?'var(--bad)':'var(--muted)'}">${fail?'✕':(st.ver==='1.6'?'?':Math.round(soc)+'%')}</text>`;
+    g+=`<text x="${x}" y="${VY+72}" text-anchor="middle" font-size="${fs}" font-weight="700" class="mono" fill="${fail?'var(--bad)':'var(--muted)'}">${fail?'✕':(!knowsSoc(k)?'?':Math.round(soc)+'%')}</text>`;
     s+=hit('ev',k,`${ev(k)}, SoC ${Math.round(soc)} %`,g);
   }
   s+=flexChart(166,150,X0-26,294);
   $('scene-svg').innerHTML=s;
   const fx=flexAt(t);
   const nc=R.exec.filter(r=>r[t].e>0).length, nd=R.exec.filter(r=>r[t].e<0).length, nfail=RW.A.filter((row,k)=>failedAt(k,t)).length;
-  const met=r?(r.type==='d'?-Math.min(0,f.req)>=r.n*P-1e-6:Math.max(0,f.req)>=r.n*P-1e-6):null;
-  $('stats').innerHTML=`<span class="stat">zahteva <b class="${r?(r.type==='d'?'d':'c'):''}">${r?kw(r.type==='d'?-r.n*P:r.n*P):'—'}</b></span>
+  const met=r?(r.type==='d'?-Math.min(0,f.req)>=Math.abs(reqKW(r))-1e-6:Math.max(0,f.req)>=Math.abs(reqKW(r))-1e-6):null;
+  $('stats').innerHTML=`<span class="stat">zahteva <b class="${r?(r.type==='d'?'d':'c'):''}">${reqLbl(r)}</b></span>
     <span class="stat">priključek <b class="${net<0?'d':net>0?'c':''}">${kw(net)}</b></span>
     <span class="stat">polni <b class="c">${nc}</b> prazni <b class="d">${nd}</b></span>
-    <span class="stat">prožnost <b class="c">${fx.est?'≈':''}+${Math.round(fx.up)}</b> <b class="d">−${Math.round(fx.dnCmd)}</b></span>
+    <span class="stat">prožnost <b class="c">${fx.est?'≈':''}+${Math.round(fx.up)}</b> <b class="d">${fx.dnCmd>0?'−'+Math.round(fx.dnCmd):'0'}</b></span>
+    <span class="stat">rezerva <b>${Math.round(fx.resCmd)} kWh</b></span>
     <span class="stat">stanje <b class="${met===null?'':met?'ok':'bad'}">${met===null?'prosto':met?'izpolnjeno':'ni izpolnjeno'}</b></span>`;
   let sub=slot(t)+' · ';
-  if(r&&r.type==='d') sub+=met?`${nd} vozil oddaja ${Math.round(-f.req)} kW ob večerni konici`:(st.ver==='2.1'?`premalo vozil s polno baterijo za ${r.n*P} kW`:`OCPP ${st.ver} praznjenja ne more ukazati (${nfail} vozil čaka)`);
-  else if(r) sub+=met?`${nc-R.exec.filter(x=>x[t].a==='f'&&x[t].e>0).length} vozil porabi ${Math.round(f.req)} kW nočnega presežka`:`vozila so že polna, zahteva ${r.n*P} kW ni dosežena`;
+  if(r&&r.type==='d') sub+=met?`${nd} vozil oddaja ${Math.round(-f.req)} kW ob večerni konici`:(st.ver==='2.1'?(R.exec.some(x=>x[t].off)?`ukaz za praznjenje ni prišel do polnilnice brez povezave`:`premalo vozil z dovolj energije za ${Math.abs(reqKW(r))} kW`):`OCPP ${st.ver} praznjenja ne more ukazati (${nfail} vozil čaka)`);
+  else if(r) sub+=met?`${nc-R.exec.filter(x=>x[t].a==='f'&&x[t].e>0).length} vozil porabi ${Math.round(f.req)} kW nočnega presežka`:`vozila so že polna, zahteva ${Math.abs(reqKW(r))} kW ni dosežena`;
   else if(t===0) sub+='vozila se priklopijo; tista, ki bodo praznila, se najprej dodatno napolnijo';
   else if(t===15) sub+=`zadnja ura pred odhodom: dopolnjevanje do ${sc.target} %`;
   else sub+=nc?`${nc} vozil se polni brez zahteve omrežja`:'brez toka energije';
+  if(r&&r.half)sub+=` · ob ${HOURS[t]}.30 zahteva naraste na ${kw(-(r.n+1)*P)}`;
+  if(st.ev.early&&t===EARLY.at&&EARLY.i<N)sub+=` · voznik ${ev(EARLY.i)} sporoči odhod ob 5.00`;
+  const gn=R.exec.filter(x=>x[t].gone).length; if(gn)sub+=` · ${gn} vozil${gn===1?'o je':'a so'} že odpeljal${gn===1?'o':'a'}`;
   $('scene-sub').textContent=sub;
 }
 
 /* ================= flexibility chart (inside the scene) ================= */
+let FLEXBOX=[166,150,376,144];
 function flexChart(xa,ya,xb,yb){
+  FLEXBOX=[xa,ya,xb-xa,yb-ya];
   const F=Array.from({length:16},(_,t)=>flexAt(t));
   let M=40; F.forEach(f=>{M=Math.max(M,f.up,f.dnPhys,Math.abs(f.net),f.req?Math.abs(f.req):0)}); M=Math.ceil(M/20)*20;
   const px0=xa+34, px1=xb-8, py0=ya+44, py1=yb-16, z=(py0+py1)/2, cw=(px1-px0)/16;
   const Y=v=>z-v/M*(z-py0);
   let s=`<defs><pattern id="hx" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#9aa6b6" stroke-width="1.4"/></pattern>
     <pattern id="hb" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="var(--charge)" stroke-opacity=".55" stroke-width="1.4"/></pattern></defs>`;
+  const fn=F[st.t];
   let g=`<rect class="hl" x="${xa}" y="${ya}" width="${xb-xa}" height="${yb-ya}" rx="9" fill="var(--paper)" stroke="var(--line2)" stroke-width="1"/>`;
-  g+=`<text x="${xa+10}" y="${ya+16}" font-size="9.5" font-weight="800" letter-spacing=".08em" fill="var(--ink2)">PROŽNOST PARKIRIŠČA <tspan font-weight="600" letter-spacing="0" fill="var(--muted)">kW, ponoči</tspan></text>`;
+  g+=`<text x="${xa+10}" y="${ya+16}" font-size="9.5" font-weight="800" letter-spacing=".08em" fill="var(--ink2)">PROŽNOST <tspan font-weight="600" letter-spacing="0" fill="var(--muted)">kW</tspan></text>`;
+  g+=`<text x="${xb-10}" y="${ya+16}" text-anchor="end" font-size="9" font-weight="600" fill="var(--muted)">izkoriščenost <tspan class="mono" font-weight="700" fill="${fn.util===null?'var(--muted)':fn.util>1?'var(--bad)':fn.util>.7?'var(--part)':'var(--ok)'}">${utilLbl(fn.util)}</tspan> · rezerva <tspan class="mono" font-weight="700" fill="var(--ink)">${Math.round(fn.resCmd)} kWh</tspan></text>`;
   {let lx=xa+10; const ly=ya+31; g+=`<g font-size="8.5" font-weight="600" fill="var(--muted)">`;
     const item=(sw,txt)=>{g+=sw(lx,ly)+`<text x="${lx+13}" y="${ly}">${txt}</text>`; lx+=13+txt.length*4.6+10};
     item((x,y)=>`<rect x="${x}" y="${y-7}" width="9" height="8" rx="1.5" fill="var(--charge)" opacity=".3"/>`,'lahko porabi');
     item((x,y)=>`<rect x="${x}" y="${y-7}" width="9" height="8" rx="1.5" fill="var(--discharge)" opacity=".35"/>`,'lahko odda');
-    item((x,y)=>`<rect x="${x}" y="${y-7}" width="9" height="8" rx="1.5" fill="url(#hx)" stroke="#b6c0cc" stroke-width=".6"/>`,st.ver==='1.6'?'ni ukaza / ocena':'ni ukaza');
+    item((x,y)=>`<rect x="${x}" y="${y-7}" width="9" height="8" rx="1.5" fill="url(#hx)" stroke="#b6c0cc" stroke-width=".6"/>`,fn.est?'ni ukaza / ocena':'ni ukaza');
     item((x,y)=>`<line x1="${x}" x2="${x+10}" y1="${y-3}" y2="${y-3}" stroke="var(--ink2)" stroke-width="2.2"/>`,'zahteva');
     item((x,y)=>`<circle cx="${x+4}" cy="${y-3}" r="2.6" fill="var(--ink)"/>`,'dejansko');
     g+=`</g>`;}
   g+=`<rect x="${px0+st.t*cw}" y="${py0-6}" width="${cw}" height="${py1-py0+12}" rx="3" fill="var(--ink)" opacity=".07"/>`;
   [M,0,-M].forEach(v=>{g+=`<line x1="${px0}" x2="${px1}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'var(--line2)':'var(--line)'}" stroke-width="1"/><text x="${px0-5}" y="${Y(v)+3}" text-anchor="end" font-size="8.5" class="mono" fill="var(--muted)">${v>0?'+':v<0?'−':''}${Math.abs(v)}</text>`});
-  let line='';
+  let line='', labels='';
   F.forEach((f,t)=>{
     const x=px0+t*cw+1.5, w=cw-3;
     if(f.up>0) g+=`<rect x="${x}" y="${Y(f.up)}" width="${w}" height="${z-Y(f.up)}" rx="1.5" fill="${f.est?'url(#hb)':'var(--charge)'}" opacity="${f.est?1:.28}"/>`;
     if(f.dnCmd>0) g+=`<rect x="${x}" y="${z}" width="${w}" height="${Y(-f.dnCmd)-z}" rx="1.5" fill="var(--discharge)" opacity=".32"/>`;
     else if(f.dnPhys>0) g+=`<rect x="${x}" y="${z}" width="${w}" height="${Y(-f.dnPhys)-z}" rx="1.5" fill="url(#hx)" stroke="#b6c0cc" stroke-width=".6"/>`;
-    if(f.req!==null){const met=f.req<0?f.net<=f.req+1e-6:f.net>=f.req-1e-6; g+=`<line x1="${x-1}" x2="${x+w+1}" y1="${Y(f.req)}" y2="${Y(f.req)}" stroke="${met?(f.req<0?'var(--discharge)':'var(--charge)'):'var(--bad)'}" stroke-width="2.4" stroke-linecap="round"/>`}
+    if(f.req!==null){
+      const met=f.req<0?f.net<=f.req+1e-6:f.net>=f.req-1e-6;
+      g+=`<line x1="${x-1}" x2="${x+w+1}" y1="${Y(f.req)}" y2="${Y(f.req)}" stroke="${met?(f.req<0?'var(--discharge)':'var(--charge)'):'var(--bad)'}" stroke-width="2.4" stroke-linecap="round"/>`;
+      const u=f.util, uc=u===Infinity||u>1?'var(--bad)':'var(--ink2)';
+      if(cw>=17) labels+=`<text x="${x+w/2}" y="${f.req<0?Math.min(py1+2,Y(f.req)+10):Y(f.req)-4}" text-anchor="middle" font-size="7.5" font-weight="700" class="mono" fill="${uc}" stroke="var(--paper)" stroke-width="2.4" paint-order="stroke">${u===Infinity?'∞':Math.round(u*100)}</text>`;
+    }
     line+=`${t?'L':'M'}${px0+t*cw+cw/2} ${Y(f.net)}`;
   });
   g+=`<path d="${line}" fill="none" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".55"/>`;
   F.forEach((f,t)=>{g+=`<circle cx="${px0+t*cw+cw/2}" cy="${Y(f.net)}" r="${t===st.t?3.4:2.2}" fill="var(--ink)"/>`});
+  g+=labels;
   [0,3,6,9,12,15].forEach(t=>{g+=`<text x="${px0+t*cw+cw/2}" y="${py1+13}" text-anchor="middle" font-size="8.5" class="mono" fill="${t===st.t?'var(--ink)':'var(--muted)'}">${HOURS[t]}</text>`});
   return s+hit('flex',0,'Prožnost parkirišča',g);
 }
 
-/* ================= night power profile (app bar) ================= */
-function drawProfile(){
+/* ================= night power profile (app bar and comparison) ================= */
+function profileSvg(){
   const W=480,H=30,bw=W/16,mid=H/2;
-  let max=40; for(let t=0;t<16;t++){const r=reqAt(st.sc,t); max=Math.max(max,Math.abs(R.flow[t].net),r?r.n*P:0)}
+  let max=40; for(let t=0;t<16;t++){const r=reqAt(st.sc,t); max=Math.max(max,Math.abs(R.flow[t].net),r?Math.abs(reqKW(r)):0)}
   const Y=v=>mid-v/max*(mid-2);
   let s=`<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="var(--line2)" stroke-width="1"/>`;
   for(let t=0;t<16;t++){
     const x=t*bw, v=R.flow[t].net, r=reqAt(st.sc,t);
     if(t===st.t)s+=`<rect x="${x}" y="0" width="${bw}" height="${H}" fill="var(--ink)" opacity=".07"/>`;
-    if(r){const rv=r.type==='d'?-r.n*P:r.n*P; s+=`<rect x="${x+bw*.1}" y="${Math.min(Y(rv),mid)}" width="${bw*.8}" height="${Math.abs(Y(rv)-mid)}" fill="${r.type==='d'?'var(--discharge)':'var(--charge)'}" opacity=".13"/><line x1="${x+bw*.1}" x2="${x+bw*.9}" y1="${Y(rv)}" y2="${Y(rv)}" stroke="${r.type==='d'?'var(--discharge)':'var(--charge)'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`}
+    if(r){const rv=reqKW(r); s+=`<rect x="${x+bw*.1}" y="${Math.min(Y(rv),mid)}" width="${bw*.8}" height="${Math.abs(Y(rv)-mid)}" fill="${r.type==='d'?'var(--discharge)':'var(--charge)'}" opacity=".13"/><line x1="${x+bw*.1}" x2="${x+bw*.9}" y1="${Y(rv)}" y2="${Y(rv)}" stroke="${r.type==='d'?'var(--discharge)':'var(--charge)'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`}
     if(Math.abs(v)>1e-6)s+=`<rect x="${x+bw*.22}" y="${Math.min(Y(v),mid)}" width="${bw*.56}" height="${Math.abs(Y(v)-mid)}" rx="1" fill="${v<0?'var(--discharge)':'var(--charge)'}" opacity="${t===st.t?1:.75}"/>`;
   }
-  $('profile').innerHTML=s;
+  const marks=[]; if(st.ev.early)marks.push(EARLY.at,EARLY.t); if(st.ev.offline)marks.push(OFF.t); if(st.ev.change)marks.push(CHGT); if(st.ev.nov2g)marks.push(0);
+  marks.forEach(t=>{s+=`<path d="M${t*bw+bw/2-4} 0 h8 l-4 5z" fill="var(--bad)"/>`});
+  return s;
 }
-
+function drawProfile(){ $('profile').innerHTML=profileSvg() }
 /* ================= lanes ================= */
 let STEPS=[];
 let LW=620, X0L=136, X1L=610;
@@ -745,7 +1019,7 @@ function drawLanes(){
     const col=m.status==='miss'?'var(--bad)':m.type==='ocpp'?'var(--ocpp)':m.type==='grid'?'var(--grid)':'var(--vpp)';
     const dash=m.status==='miss'||m.type!=='ocpp'?'stroke-dasharray="5 4"':'';
     const my=(g.y1+g.y2)/2;
-    const short=m.name.replace('SetChargingProfileResponse','Response').replace('NotifyAllowedEnergyTransfer','AllowedEnergy…').replace('TransactionEvent','TxEvent').replace('NotifyEVChargingNeeds','EVChargingNeeds').replace('poročilo o prožnosti','prožnost').replace('zahteva omrežja','zahteva').replace('zahteva VPP','ukaz VPP');
+    const short=m.name.replace('SetChargingProfileResponse','Response').replace('NotifyAllowedEnergyTransfer','AllowedEnergy…').replace('TransactionEvent','TxEvent').replace('NotifyEVChargingNeeds','EVChargingNeeds').replace('poročilo o prožnosti','prožnost').replace('zahteva omrežja','zahteva').replace('zahteva VPP','ukaz VPP').replace('UpdateDynamicScheduleResponse','Response').replace('UpdateDynamicSchedule','UpdateDyn…').replace('sprememba zahteve','sprememba').replace('popravek VPP','popravek').replace('MeterValues (čakalna vrsta)','MeterValues*').replace('StatusNotification','Status');
     const maxc=Math.floor(Math.min(g.w-30,LW-g.x-20)/6.6), lab=short.length>maxc?short.slice(0,Math.max(0,maxc-1))+'…':short;
     s+=hit('msg',k,`Korak ${k+1}: ${m.name}`,`<rect x="${g.x-g.w/2+4}" y="${Math.min(g.y1,g.y2)-6}" width="${g.w-8}" height="${Math.abs(g.y2-g.y1)+12}" fill="transparent"/>
       <line x1="${g.x}" y1="${g.y1}" x2="${g.x}" y2="${g.y2}" stroke="${col}" stroke-width="${m.type==='ocpp'?2.2:1.6}" ${dash} marker-end="url(#ah)" opacity="${done?1:.25}"/>
@@ -761,9 +1035,9 @@ function drawLanes(){
   renderData();
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function fly(k,done){
+function fly(k,done,dur0){
   const env=$('env'); if(!env||!STEPS[k]){done&&done();return}
-  const g=laneGeom(k),dur=reduce?1:650,t0=performance.now(),end=g.miss?.5:1;
+  const g=laneGeom(k),dur=reduce?1:(dur0||650),t0=performance.now(),end=g.miss?.5:1;
   env.setAttribute('opacity','1');
   env.querySelectorAll('rect,path').forEach(e=>e.setAttribute('stroke',g.miss?'var(--bad)':'var(--ink)'));
   const tick=now=>{const p=Math.min(1,(now-t0)/dur),e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;
@@ -779,10 +1053,13 @@ function renderLeft(){
   $('preset').innerHTML=(st.preset?'':'<option value="" selected>po meri</option>')+PRESETS.map(p=>`<option value="${p.id}" ${st.preset===p.id?'selected':''}>${p.name} (${p.tag})</option>`).join('');
   document.querySelectorAll('#ver button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.ver));
   document.querySelectorAll('#mix button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.m===st.sc.mix));
+  document.querySelectorAll('#fleet button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===(st.sc.fleet||0)));
+  document.querySelectorAll('#evts .evt').forEach(b=>b.setAttribute('aria-pressed',!!st.ev[b.dataset.e]));
   document.querySelectorAll('.step[data-k]').forEach(el=>{
     const k=el.dataset.k;
     el.innerHTML=`<button type="button" data-d="-1" aria-label="Manj">−</button><output>${STEPLBL[k](st.sc[k])}</output><button type="button" data-d="1" aria-label="Več">+</button>`;
   });
+  $('custom-note').hidden=!st.custom; if(st.custom)$('custom-note').innerHTML=`Uvoženi podatki: <b>${st.custom.vir}</b> <button type="button" id="custom-x">odstrani</button>`;
   const res=results(), sc=st.sc;
   const ok=res.rows.filter(r=>r.ok).length;
   $('r-ok').textContent=ok; $('r-ok').style.color=ok<res.rows.length?'var(--bad)':'var(--ok)';
@@ -790,30 +1067,32 @@ function renderLeft(){
   $('r-of').textContent=`/ ${res.rows.length} zahtev izpolnjenih`;
   $('res-sub').textContent=`OCPP ${st.ver} · ${sc.n} vozil`;
   $('dots').innerHTML=res.rows.map(r=>`<button type="button" class="rq ${r.type} done ${r.ok?'ok':'fail'} ${r.t===st.t?'now':''}" data-t="${r.t}" aria-label="Zahteva ${slot(r.t)}">${r.ok?'✓':'✕'}</button>`).join('')||'<span class="s" style="color:var(--muted)">omrežje ne postavi zahtev</span>';
-  const wantExp=4*sc.dis*P;
-  $('kv').innerHTML=`<dt>Oddano v omrežje</dt><dd class="${res.exp>=wantExp-1e-6?'ok':'bad'}">${Math.round(res.exp)} / ${wantExp} kWh</dd>
+  const wantExp=reqHours().reduce((s,t)=>{const r=reqAt(sc,t); return s+(r.type==='d'?-reqKW(r):0)},0);
+  const fs=fleetStats();
+  $('kv').innerHTML=`<dt>Oddano v omrežje</dt><dd class="${res.exp>=wantExp-1e-6?'ok':'bad'}">${Math.round(res.exp)} / ${Math.round(wantExp)} kWh</dd>
     <dt>Ure polnjenja in praznjenja</dt><dd>${res.hrs} h</dd>
-    <dt>Vozila na ${sc.target} % ob 8.00</dt><dd class="${res.done===sc.n?'ok':'bad'}">${res.done} / ${sc.n}</dd>
-    <dt class="opt">Energija iz omrežja</dt><dd class="opt">${Math.round(res.imp)} kWh</dd>`;
+    <dt>Vozila na ${sc.target} % ob odhodu</dt><dd class="${res.done===sc.n?'ok':'bad'}">${res.done} / ${sc.n}</dd>
+    <dt class="opt">Sporočila OCPP čez noč</dt><dd class="opt">${fs.msgs} · ${(fs.bytes/1024).toFixed(0)} kB</dd>`;
 }
 
 /* ================= detail window ================= */
 let lastFocus=null;
-function openWin(kind,kick,title,html,icoKey,icoCol){
-  lastFocus=document.activeElement;
+function openWin(kind,kick,title,html,icoKey,icoCol,size){
+  if($('scrim').hidden)lastFocus=document.activeElement;
   $('w-kick').textContent=kick; $('w-title').textContent=title; $('w-body').innerHTML=html;
+  const w=$('scrim').querySelector('.win'); w.classList.toggle('wide',size==='wide'); w.classList.toggle('mid',size==='mid');
   $('w-ico').style.background=icoCol||'var(--ink)';
   $('w-ico').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICON[icoKey]||ICON.csms}</svg>`;
-  $('scrim').hidden=false; $('w-x').focus();
+  $('scrim').hidden=false; $('w-body').scrollTop=0; if(!tourOn())$('w-x').focus();
   $('w-body').querySelectorAll('[data-act]').forEach(b=>b.addEventListener('click',()=>{const [a,v]=b.dataset.act.split(':'); closeWin(); if(a==='follow'){st.focus=+v; render()} if(a==='msg'){openMsg(+v)} if(a==='hour'){setT(+v)}}));
 }
-function closeWin(){ $('scrim').hidden=true; if(lastFocus&&lastFocus.focus)lastFocus.focus() }
+function closeWin(){ if($('scrim').hidden)return; $('scrim').hidden=true; if(lastFocus&&lastFocus.focus&&!tourOn())lastFocus.focus() }
 $('w-x').onclick=closeWin; $('scrim').addEventListener('click',e=>{if(e.target===$('scrim'))closeWin()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('scrim').hidden)closeWin()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){ if(!$('scrim').hidden)closeWin(); else if(tourOn())tourEnd() }});
 function hl(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/("(?:[^"\\]|\\.)*")(\s*:)?|(-?\b\d+(?:\.\d+)?\b)|\b(true|false|null)\b/g,(m,str,c,num,lit)=>str?(c?`<span class="jk">${str}</span>${c}`:`<span class="js">${str}</span>`):`<span class="jn">${num||lit}</span>`)}
 function openMsg(k){
   const m=STEPS[k]; if(!m)return;
-  const status=m.status==='miss'?`<span class="pill bad">ni v OCPP ${st.ver}</span>`:m.status==='part'?'<span class="pill part">delno</span>':'<span class="pill ok">preneseno</span>';
+  const status=m.offline?'<span class="pill bad">ni dostavljeno · brez povezave</span>':m.status==='miss'?`<span class="pill bad">ni preneseno</span>`:m.status==='part'?'<span class="pill part">delno</span>':'<span class="pill ok">preneseno</span>';
   openWin('msg',`Korak ${k+1} · ${m.name} · ${slot(st.t)} · ${ev(focusAt(st.t))}`,m.title,
     `<div class="pills"><span class="pill">${LANES[m.from].name} → ${LANES[m.to].name}</span><span class="pill">${protoName(m)}</span><span class="pill">kdaj: ${m.when}</span>${status}</div>
      <p>${m.explain}</p>
@@ -842,14 +1121,14 @@ function miniChart(i){
 }
 function openEV(i){
   const t=st.t, x=R.exec[i][t], soc=Math.round(R.traj[i][t]), fail=failedAt(i,t), v=st.ver;
-  const state=fail?'<span class="pill bad">praznjenje zahtevano, ukaz ni prenesen</span>':x.e>0?'<span class="pill" style="color:var(--charge)">polni</span>':x.e<0?'<span class="pill" style="color:var(--discharge)">prazni v omrežje</span>':'<span class="pill">miruje</span>';
+  const state=x.gone?'<span class="pill">odpeljal</span>':x.off?'<span class="pill bad">polnilnica brez povezave</span>':fail?'<span class="pill bad">praznjenje zahtevano, ukaz ni prenesen</span>':x.e>0?'<span class="pill" style="color:var(--charge)">polni</span>':x.e<0?'<span class="pill" style="color:var(--discharge)">prazni v omrežje</span>':'<span class="pill">miruje</span>';
   const nd=R.exec[i].filter(e=>e.e<0).length, nc=R.exec[i].filter(e=>e.e>0).length;
-  const know=[['SoC ob priklopu',v!=='1.6'],['trenutni SoC',v!=='1.6'],['čas odhoda',v!=='1.6'],['potrebna energija',v!=='1.6'],['meja praznjenja',v==='2.1'],['ukaz za praznjenje',v==='2.1']];
+  const know=[['SoC ob priklopu',knowsSoc(i)],['trenutni SoC',knowsSoc(i)],['čas odhoda',knowsNeeds(i)],['potrebna energija',knowsNeeds(i)],['meja praznjenja',canDis(i)],['ukaz za praznjenje',canDis(i)]];
   openWin('ev',`Kombi · ${slot(t)}`,ev(i),
-    `<div class="pills">${state}<span class="pill">SoC ${soc} %</span><span class="pill">baterija ${CAP} kWh</span><span class="pill">priklop ${R.soc0[i]} % → cilj ${st.sc.target} %</span></div>
+    `<div class="pills">${state}<span class="pill">SoC ${soc} %</span><span class="pill">baterija ${CAP} kWh</span><span class="pill">priklop ${R.soc0[i]} % → cilj ${st.sc.target} %</span><span class="pill">odhod ${depLbl(R.depT[i])}</span><span class="pill">${CAPNAME[capOf(i)]}</span></div>
      <div class="mini">${miniChart(i)}</div>
      <p>Čez noč se polni ${nc} h in prazni ${nd} h. Črna črta je SoC, zelena črtkana cilj ob odhodu, rdeča najnižji dovoljeni SoC; spodnji pas kaže polnjenje (modro, svetlejše brez zahteve) in praznjenje (oranžno).</p>
-     <table class="tbl"><tr><th>Kaj VPP izve o tem vozilu</th><th>OCPP ${v}</th></tr>${know.map(([k,y])=>`<tr><td>${k}</td><td class="${y?'yes':'no'}">${y?'✓ da':'✕ ne'}</td></tr>`).join('')}</table>
+     <table class="tbl"><tr><th>Kaj VPP izve o tem vozilu</th><th>OCPP ${v} · ${CAPSHORT[capOf(i)]}</th></tr>${know.map(([k,y])=>`<tr><td>${k}</td><td class="${y?'yes':'no'}">${y?'✓ da':'✕ ne'}</td></tr>`).join('')}</table>
      <button type="button" class="btn" data-act="follow:${i}">Prikaži sporočila tega vozila</button>`,'van',x.e<0?'var(--discharge)':'var(--charge)');
 }
 function openCharger(i){ openEV(i) }
@@ -864,16 +1143,16 @@ function openExtra(k){
 }
 function openFlex(){
   const rows=Array.from({length:16},(_,t)=>{const f=flexAt(t); const met=f.req===null?null:(f.req<0?f.net<=f.req+1e-6:f.net>=f.req-1e-6);
-    return `<tr style="${t===st.t?'background:var(--ocpp-strip)':''}"><td><button type="button" class="pill" data-act="hour:${t}" style="cursor:pointer">${slot(t)}</button></td><td class="v">${f.est?'≈ ':''}+${Math.round(f.up)}</td><td class="v">${f.dnCmd?'−'+Math.round(f.dnCmd):(f.dnPhys?`<span class="no">0</span> <span style="color:var(--muted)">(možno −${Math.round(f.dnPhys)})</span>`:'0')}</td><td class="v">${f.req===null?'—':kw(f.req)}</td><td class="v">${kw(f.net)}</td><td class="${met===null?'':met?'yes':'no'}">${met===null?'—':met?'✓':'✕'}</td></tr>`}).join('');
+    return `<tr style="${t===st.t?'background:var(--ocpp-strip)':''}"><td><button type="button" class="pill" data-act="hour:${t}" style="cursor:pointer">${slot(t)}</button></td><td class="v">${f.est?'≈ ':''}+${Math.round(f.up)}</td><td class="v">${f.dnCmd?'−'+Math.round(f.dnCmd):(f.dnPhys?`<span class="no">0</span> <span style="color:var(--muted)">(možno −${Math.round(f.dnPhys)})</span>`:'0')}</td><td class="v">${f.req===null?'—':reqLbl(reqAt(st.sc,t))}</td><td class="v">${kw(f.net)}</td><td class="v ${f.util===Infinity||f.util>1?'no':''}">${utilLbl(f.util)}</td><td class="v">${Math.round(f.resCmd)}${f.resCmd<f.resPhys?` <span style="color:var(--muted)">(${Math.round(f.resPhys)})</span>`:''}</td><td class="${met===null?'':met?'yes':'no'}">${met===null?'—':met?'✓':'✕'}</td></tr>`}).join('');
   openWin('flex',`Parkirišče · OCPP ${st.ver} · ${st.sc.n} vozil`,'Prožnost parkirišča',
-    `<p>Prožnost je moč, za katero lahko parkirišče v posamezni uri spremeni odjem. Navzgor je to dodatno polnjenje vozil, ki še niso na ciljnem SoC. Navzdol je to oddaja vozil, ki imajo SoC nad najnižjo mejo, še niso dvakrat praznila in bodo do 8.00 še lahko dosegla cilj.</p>
-     <p>VPP lahko ponudi samo prožnost, ki jo protokol zna ukazati: z OCPP 1.6 in 2.0.1 je oddaja nič, čeprav bi vozila fizično lahko oddajala. Pri OCPP 1.6 je tudi polnjenje le ocena, ker VPP ne pozna SoC.</p>
-     <table class="tbl"><tr><th>Ura</th><th>Lahko porabi (kW)</th><th>Lahko odda (kW)</th><th>Zahteva</th><th>Dejansko</th><th>Izpolnjeno</th></tr>${rows}</table>`,'meter','var(--grid)');
+    `<p>Prožnost je moč, za katero lahko parkirišče v posamezni uri spremeni odjem. Navzgor je to dodatno polnjenje vozil, ki še niso na ciljnem SoC. Navzdol je to oddaja vozil z ISO 15118-20, ki imajo SoC nad najnižjo mejo, še niso dvakrat praznila in bodo do odhoda še lahko dosegla cilj.</p>
+     <p><b>Izkoriščenost</b> je zahteva, deljena s prožnostjo v isti smeri: pod 70 % je dovolj rezerve, nad 100 % zahteve ni mogoče izpolniti, ∞ pomeni, da prožnosti v tej smeri ni mogoče ukazati. <b>Rezerva</b> je energija v kWh, ki jo parkirišče še lahko odda do odhoda vozil, ne da bi katero ostalo pod ciljem; v oklepaju je fizična rezerva, če je protokol ne zna izkoristiti.</p>
+     <table class="tbl"><tr><th>Ura</th><th>Lahko porabi (kW)</th><th>Lahko odda (kW)</th><th>Zahteva</th><th>Dejansko</th><th>Izkoriščenost</th><th>Rezerva (kWh)</th><th>Izpolnjeno</th></tr>${rows}</table>`,'meter','var(--grid)','mid');
 }
 function openActor(li){
   const v=st.ver;
   const D={
-    0:{t:'Omrežje (ELES, DSO)',p:'Sistemski operater in distributer postavita zahtevo za prožnost: koliko moči naj parkirišče v določeni uri odda ali porabi. Zahtevo prejme VPP, ne polnilnice neposredno.',x:`<table class="tbl"><tr><th>Ura</th><th>Zahteva</th></tr>${[...DIS,...CHG].map(t=>{const r=reqAt(st.sc,t);return r?`<tr><td>${slot(t)}</td><td>${kw(r.type==='d'?-r.n*P:r.n*P)}</td></tr>`:''}).join('')}</table>`},
+    0:{t:'Omrežje (ELES, DSO)',p:'Sistemski operater in distributer postavita zahtevo za prožnost: koliko moči naj parkirišče v določeni uri odda ali porabi. Zahtevo prejme VPP, ne polnilnice neposredno.',x:`<table class="tbl"><tr><th>Ura</th><th>Zahteva</th></tr>${reqHours().map(t=>`<tr><td>${slot(t)}</td><td>${reqLbl(reqAt(st.sc,t))}</td></tr>`).join('')}</table>`},
     1:{t:'VPP · agregator',p:'Virtualna elektrarna združi vsa vozila parkirišča v en vir. Napove prožnost, sprejme zahtevo omrežja, jo razdeli na vozila in iz meritev dokaže izvedbo. S CSMS govori prek vmesnika, ki ni del OCPP (npr. OpenADR 3.0).',x:''},
     2:{t:'CSMS · platforma za polnilnice',p:`Zaledni sistem, ki upravlja polnilnice. Ukaze VPP prevede v sporočila OCPP ${v} za vsako polnilnico in zbira njihove meritve. To je člen, ki ga raziskuje projekt.`,x:''},
     3:{t:'Polnilnica in vozilo',p:`Dvosmerna polnilnica ${P} kW izvaja ukaze CSMS. Z vozilom se pogovarja prek ISO 15118-20, s CSMS prek OCPP ${v}.`,x:''}}[li];
@@ -888,17 +1167,209 @@ function openOcpp(){
 function openGridPart(kind){
   const t=st.t,f=R.flow[t],r=reqAt(st.sc,t);
   const T={tower:['Omrežje','Daljnovod je vir nočnega presežka in prejemnik energije ob večerni konici.','grid'],tp:['Transformatorska postaja 20/0,4 kV','Parkirišče je priključeno na nizkonapetostno omrežje. Pri 20 vozilih po 20 kW je lahko konica 400 kW, zato je usklajeno polnjenje pomembno tudi za distributerja.','tp'],meter:['Merilno mesto','Meri skupno moč parkirišča. Iz teh meritev in MeterValues posameznih polnilnic VPP dokaže, da je zahtevo izpolnil.','meter']}[kind];
-  let rows='';for(let k=0;k<16;k++){const rr=reqAt(st.sc,k);rows+=`<tr style="${k===t?'background:var(--ocpp-strip)':''}"><td><button type="button" class="pill" data-act="hour:${k}" style="cursor:pointer">${slot(k)}</button></td><td>${rr?kw(rr.type==='d'?-rr.n*P:rr.n*P):'—'}</td><td>${kw(R.flow[k].net)}</td></tr>`}
-  openWin(kind,`Pot energije · ${slot(t)}`,T[0],`<p>${T[1]}</p><div class="pills"><span class="pill">zdaj ${kw(f.net)}</span>${r?`<span class="pill">zahteva ${kw(r.type==='d'?-r.n*P:r.n*P)}</span>`:''}</div>
+  let rows='';for(let k=0;k<16;k++){const rr=reqAt(st.sc,k);rows+=`<tr style="${k===t?'background:var(--ocpp-strip)':''}"><td><button type="button" class="pill" data-act="hour:${k}" style="cursor:pointer">${slot(k)}</button></td><td>${reqLbl(rr)}</td><td>${kw(R.flow[k].net)}</td></tr>`}
+  openWin(kind,`Pot energije · ${slot(t)}`,T[0],`<p>${T[1]}</p><div class="pills"><span class="pill">zdaj ${kw(f.net)}</span>${r?`<span class="pill">zahteva ${reqLbl(r)}</span>`:''}</div>
     <table class="tbl"><tr><th>Ura</th><th>Zahteva</th><th>Na priključku</th></tr>${rows}</table>`,T[2],'var(--grid)');
 }
 function openHelp(){
-  openWin('help','Navodila','Kako uporabljati platformo',`<p>Levo nastaviš scenarij: prednastavitev, različico OCPP, število vozil, stanje baterij in zahteve omrežja. Rezultat noči se izračuna takoj.</p>
-    <p>Z drsnikom izbereš uro, gumb Predvajaj odigra celo noč. Zgoraj desno vidiš tok energije na parkirišču, spodaj sporočila, ki ta tok sprožijo.</p>
-    <p>Graf prožnosti med omrežjem in polnilnicami pokaže, koliko lahko parkirišče v vsaki uri porabi (modro) ali odda (oranžno), zahtevo omrežja (črta) in dejansko moč (pika).</p>
-    <p>Spodaj desno je vsebina sporočil: zavihek Poslano pokaže, katere podatke posamezno sporočilo prenese in kdaj; zavihek Lahko bi še pokaže sporočila, ki bi se lahko poslala, če bi bil izpolnjen pogoj.</p>
+  openWin('help','Navodila','Kako uporabljati platformo',`<p>Levo nastaviš scenarij: prednastavitev, različico OCPP, število vozil, stanje baterij, zahteve omrežja, vozni park in dogodke med nočjo. Rezultat noči se izračuna takoj.</p>
+    <p>Z drsnikom izbereš uro, gumb Predvajaj odigra celo noč. Zgoraj desno vidiš tok energije na parkirišču in graf prožnosti, spodaj sporočila, ki ta tok sprožijo. Gumb ▶ v oknu sporočil jih predvaja enega za drugim.</p>
+    <p>Orodja v zgornji vrstici: <b>Vrzeli</b> (kateri podatki pridejo do platforme), <b>Primerjava</b> (dve različici drug ob drugem), <b>Znotraj ure</b> (urni urnik proti signalu aFRR), <b>Komunikacija</b> (sporočila in kB čez noč), <b>Uvoz / izvoz</b> (JSON, CSV, slike) in <b>Vodeni ogled</b>.</p>
     <p>Klik na daljnovod, transformator, merilno mesto, graf prožnosti, polnilnico, kombi, akterja, pas OCPP, sporočilo ali kvadratek zahteve odpre okno s podrobnostmi.</p>
-    <p>Razpored je preprost požrešni algoritem z Marentičevimi omejitvami (${P} kW, ${CAP} kWh, največ ${MAXDIS} h praznjenja na vozilo, SoC nad najnižjo mejo). V osnovnem scenariju da 54 ur polnjenja in praznjenja kot Marentičev optimum. JSON je poenostavljen po shemah OCPP.</p>`,'csms','var(--csms)');
+    <p>Razpored je preprost požrešni algoritem z Marentičevimi omejitvami (${P} kW, ${CAP} kWh, največ ${MAXDIS} h praznjenja na vozilo, SoC nad najnižjo mejo). V osnovnem scenariju da 54 ur polnjenja in praznjenja kot Marentičev optimum. Zapisi JSON so poenostavljeni po shemah OCPP.</p>`,'csms','var(--csms)','mid');
+}
+
+/* ================= v5 views ================= */
+const VERS=['1.6','2.0.1','2.1'];
+const vozil=n=>{const k=n%100; return k===1?'vozilo':k===2?'vozili':k===3||k===4?'vozila':'vozil'};
+const vcol=v=>v===st.ver?'background:var(--ocpp-strip)':'';
+function openGap(){
+  const Y='y',N='n',H='p',D='-';
+  const rows=[
+    ['SoC ob priklopu','koliko energije je na voljo in koliko je treba dopolniti',[N,'StartTransaction ga ne vsebuje'],[Y,'TransactionEvent (Started)'],[Y,'TransactionEvent (Started)']],
+    ['Trenutni SoC','preverjanje meje '+st.sc.min+' % in cilja '+st.sc.target+' %',[N,'v praksi ni (Marentič, pogl. 3.9)'],[Y,'MeterValues · SoC'],[Y,'MeterValues · SoC']],
+    ['Čas odhoda','do kdaj mora biti vozilo na ciljnem SoC',[N,'ni sporočila'],[Y,'NotifyEVChargingNeeds'],[Y,'NotifyEVChargingNeeds']],
+    ['Potrebna energija','koliko energije je treba dovesti do odhoda',[N,'ni sporočila'],[Y,'NotifyEVChargingNeeds'],[Y,'v2xChargingParameters']],
+    ['Največja moč oddaje','koliko lahko vozilo odda v omrežje',[N,'—'],[N,'samo polnjenje'],[Y,'maxDischargePower']],
+    ['Dovoljenje za dvosmerni prenos','varna izvedba V2G v seji',[N,'—'],[N,'—'],[Y,'NotifyAllowedEnergyTransfer']],
+    ['Ukaz za polnjenje','izvedba nočne zahteve (+ kW)',[Y,'SetChargingProfile (limit)'],[Y,'SetChargingProfile (limit)'],[Y,'SetChargingProfile (ChargingOnly)']],
+    ['Ukaz za praznjenje','izvedba večerne zahteve (− kW)',[N,'limit ne sme biti negativen'],[N,'limit ne sme biti negativen'],[Y,'SetChargingProfile (CentralSetpoint)']],
+    ['Meritev oddane energije','dokaz in obračun storitve',[D,'ni praznjenja'],[D,'ni praznjenja'],[Y,'MeterValues · Export.Register']],
+    ['Sprememba potreb med sejo','zgodnji odhod, drugačen cilj',[N,'ni sporočila'],[Y,'NotifyEVChargingNeeds znova'],[Y,'NotifyEVChargingNeeds znova']],
+    ['Hiter popravek moči','sprememba zahteve sredi ure',[H,'nov SetChargingProfile'],[H,'nov SetChargingProfile'],[Y,'UpdateDynamicSchedule']],
+    ['Izvedba brez povezave','izpad komunikacije s polnilnico',[H,'urnik vnaprej, samo polnjenje'],[H,'urnik vnaprej, samo polnjenje'],[Y,'urnik vnaprej, tudi praznjenje']],
+  ];
+  const sym={y:['✓','yes'],n:['✕','no'],p:['~','part'],'-':['—','']};
+  const score=j=>rows.filter(r=>r[2+j][0]===Y).length, part=j=>rows.filter(r=>r[2+j][0]===H).length;
+  const nv=Array.from({length:st.sc.n},(_,i)=>capOf(i)).filter(c=>c==='v2g').length;
+  openWin('gap','Odgovor na 3. raziskovalno vprašanje','Tabela vrzeli: kaj Marentičeva optimizacija potrebuje',
+    `<p>Vrstice so podatki in ukazi, ki jih optimizacija iz Marentičeve naloge potrebuje. Za vsako različico OCPP je označeno, ali se prenese in s katerim sporočilom.</p>
+     <table class="tbl gap"><tr><th>Podatek ali ukaz</th><th>Zakaj ga VPP potrebuje</th>${VERS.map(v=>`<th style="${vcol(v)}">OCPP ${v}</th>`).join('')}</tr>
+     ${rows.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td>${[2,3,4].map((k,j)=>`<td style="${vcol(VERS[j])}"><span class="${sym[r[k][0]][1]}">${sym[r[k][0]][0]}</span> <span class="gm">${r[k][1]}</span></td>`).join('')}</tr>`).join('')}
+     <tr class="sum"><td colspan="2"><b>Skupaj v celoti</b></td>${VERS.map((v,j)=>`<td style="${vcol(v)}"><b>${score(j)} / ${rows.length}</b>${part(j)?` <span class="gm">+ ${part(j)} delno</span>`:''}</td>`).join('')}</tr></table>
+     <p><b>Pogoj na strani vozila:</b> OCPP prenese le podatke, ki jih polnilnica dobi od vozila. Brez ISO 15118-20 (Kristanov del verige) tudi OCPP 2.1 ne pozna SoC in ne more ukazati praznjenja. V trenutnem scenariju podpira dvosmerni prenos ${nv} od ${st.sc.n} vozil.</p>`,'csms','var(--ocpp)','wide');
+}
+
+function openCompare(){
+  const t=st.t, [va,vb]=st.cmp;
+  const col=(v,side)=>withVer(v,()=>{
+    const res=results(), S=buildSteps(t), fx=flexAt(t), f=R.flow[t], ok=res.rows.filter(x=>x.ok).length, fs=fleetStats(), r=reqAt(st.sc,t);
+    const veh=Array.from({length:st.sc.n},(_,i)=>{const x=R.exec[i][t], fail=failedAt(i,t); const c=x.gone?'transparent':fail?'var(--bad)':x.e<0?'var(--discharge)':x.e>0?'var(--charge)':'var(--line)'; return `<i title="${ev(i)}" style="background:${c};${x.gone?'outline:1px dashed var(--line2)':''}"></i>`}).join('');
+    return `<div class="cmpcol">
+      <div class="cmph"><div class="seg">${VERS.map(x=>`<button type="button" data-cv="${side}:${x}" aria-pressed="${x===v}">OCPP ${x}</button>`).join('')}</div></div>
+      <div class="cmpbig"><b style="color:${ok<res.rows.length?'var(--bad)':'var(--ok)'}">${ok}</b><span>/ ${res.rows.length} zahtev · oddano ${Math.round(res.exp)} kWh · ${res.done}/${st.sc.n} na cilju</span></div>
+      <svg class="cmpprof" viewBox="0 0 480 30" preserveAspectRatio="none">${profileSvg()}</svg>
+      <div class="cmpnow"><span>zahteva <b>${reqLbl(r)}</b></span><span>priključek <b>${kw(f.net)}</b></span><span>lahko odda <b>${kw(-fx.dnCmd)}</b></span><span>izkoriščenost <b>${utilLbl(fx.util)}</b></span></div>
+      <div class="cmpveh" aria-label="Vozila v tej uri">${veh}</div>
+      <div class="cmpmsgs">${S.map((m,k)=>cardHtml(m,k,false,'div')).join('')}</div>
+      <div class="cmpfoot">čez noč ${fs.msgs} sporočil OCPP · ${(fs.bytes/1024).toFixed(1)} kB</div></div>`});
+  openWin('cmp',`Ista ura, isti avtomobili, ista zahteva · sledimo vozilu ${ev(focusAt(t))}`,'Primerjava različic drug ob drugem',
+    `<div class="cmpbar"><button type="button" class="pill" data-ch="-1">◀</button><b class="mono">${slot(t)}</b><button type="button" class="pill" data-ch="1">▶</button>
+       <span class="s">Pasovi: <i class="sw" style="background:var(--charge)"></i>polni <i class="sw" style="background:var(--discharge)"></i>prazni <i class="sw" style="background:var(--bad)"></i>praznjenje zahtevano, ni izvedeno</span></div>
+     <div class="cmpgrid">${col(va,0)}${col(vb,1)}</div>`,'csms','var(--ink)','wide');
+  $('w-body').querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const [s,v]=b.dataset.cv.split(':'); st.cmp[+s]=v; openCompare()});
+  $('w-body').querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{st.t=Math.max(0,Math.min(15,st.t+(+b.dataset.ch))); st.cur=-1; render(); openCompare()});
+}
+
+function openHour(){
+  const hs=reqHours().filter(t=>reqAt(st.sc,t).type==='d');
+  let t=hs.includes(st.t)?st.t:(hs[0]??3);
+  const r=reqAt(st.sc,t)||{type:'d',n:3}, base=reqKW(r)||-60, A=Math.abs(base)*.32, nv=r.n;
+  const sig=[]; for(let s=0;s<=3600;s+=4){let p=base+A*Math.sin(2*Math.PI*s/1500)+A*.45*Math.sin(2*Math.PI*s/310+1)+A*.2*Math.sin(2*Math.PI*s/83); sig.push(Math.max(-(nv+1)*P,Math.min(0,p)))}
+  const pth={hour:sig.map(()=>base), dyn:sig.map((_,k)=>sig[Math.floor(k*4/300)*75]), afrr:sig.map((_,k)=>sig[Math.max(0,k-1)])};
+  const err=a=>a.reduce((s,x,k)=>s+Math.abs(x-sig[k]),0)/a.length;
+  const W=640,Hh=200,L=40,B=176,T=12, lo=Math.min(...sig)-6, hi=Math.max(...sig)+6;
+  const X=k=>L+(k/(sig.length-1))*(W-L-8), Yv=v=>T+(hi-v)/(hi-lo)*(B-T);
+  const path=a=>a.map((v,k)=>`${k?'L':'M'}${X(k).toFixed(1)} ${Yv(v).toFixed(1)}`).join('');
+  let svg=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Moč znotraj ure">`;
+  [hi,base,lo].forEach(v=>{svg+=`<line x1="${L}" x2="${W-8}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Yv(v)+3}" text-anchor="end" font-size="9" class="mono" fill="var(--muted)">${Math.round(v)}</text>`});
+  for(let m=0;m<=60;m+=10)svg+=`<text x="${X(m*15)}" y="${Hh-6}" text-anchor="${m===60?'end':m===0?'start':'middle'}" font-size="9" class="mono" fill="var(--muted)">${m===60?pad((HOURS[t]+1)%24)+'.00':pad(HOURS[t])+'.'+pad(m)}</text>`;
+  svg+=`<path d="${path(sig)}" fill="none" stroke="var(--grid)" stroke-width="1" opacity=".55"/>`;
+  svg+=`<path d="${path(pth.hour)}" fill="none" stroke="var(--discharge)" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+  svg+=`<path d="${path(pth.dyn)}" fill="none" stroke="var(--csms)" stroke-width="2"/>`;
+  svg+=`<path d="${path(pth.afrr)}" fill="none" stroke="var(--ok)" stroke-width="1.1"/>`;
+  svg+='</svg>';
+  const row=(name,col,dash,msgs,e,ver)=>`<tr><td><i class="sw" style="background:${col};${dash?'height:2px;border-top:2px dashed '+col+';background:none':''}"></i> ${name}</td><td class="v">${msgs}</td><td class="v">${msgs==='—'?'—':typeof msgs==='number'?msgs*nv:msgs}</td><td class="v">${e.toFixed(1)} kW</td><td>${ver}</td></tr>`;
+  openWin('hour',`Časovna ločljivost · ${slot(t)} · zahteva ${reqLbl(r)}`,'Znotraj ure: urni urnik ali sekundni signal',
+    `<p>Marentičev model in ta platforma delata z urnim korakom. Storitev sekundarne regulacije (aFRR) pa zahteva sledenje signalu, ki se osvežuje vsakih nekaj sekund, s polno aktivacijo v nekaj minutah. Spodaj je ista ura z namišljenim signalom aFRR okoli zahteve ${kw(base)} in tri poti, po katerih ga lahko CSMS prenese polnilnicam.</p>
+     <div class="mini">${svg}</div>
+     <div class="pills"><span class="pill"><i class="sw" style="background:var(--grid)"></i> signal aFRR (zahteva omrežja)</span></div>
+     <table class="tbl"><tr><th>Pot do polnilnice</th><th>Sporočil na uro, na polnilnico</th><th>za ${nv} ${vozil(nv)}</th><th>Povprečno odstopanje</th><th>Različica OCPP</th></tr>
+       ${row('urni urnik · SetChargingProfile','var(--discharge)',true,1,err(pth.hour),'praznjenje: 2.1')}
+       ${row('popravek vsakih 5 min · UpdateDynamicSchedule','var(--csms)',false,12,err(pth.dyn),'2.1')}
+       ${row('signal vsake 4 s · AFRRSignal','var(--ok)',false,900,err(pth.afrr),'2.1')}</table>
+     <p>Urni urnik je dovolj za Marentičeve zahteve (ena vrednost na uro), za aFRR pa ne. OCPP 2.1 ima za to dve rešitvi: UpdateDynamicSchedule za pogoste popravke in AFRRSignal, ki ga polnilnica sama preslika v moč. Cena je več sporočil, zato je za dokaz izvedbe smiseln še OpenPeriodicEventStream namesto urnih MeterValues.</p>`,'tp','var(--grid)','mid');
+}
+
+function openBytes(){
+  const S=VERS.map(v=>withVer(v,()=>{const fs=fleetStats(), res=results(); return {v,fs,ok:res.rows.filter(x=>x.ok).length,n:res.rows.length,exp:res.exp,done:res.done}}));
+  const mx=Math.max(...S.map(x=>x.fs.bytes)), base=S[0];
+  const bars=S.map(x=>`<div class="bar"><span class="bl">OCPP ${x.v}</span><span class="bt"><i style="width:${x.fs.bytes/mx*100}%;background:${x.v===st.ver?'var(--ocpp)':'var(--line2)'}"></i></span><span class="bv mono">${(x.fs.bytes/1024).toFixed(1)} kB</span></div>`).join('');
+  const cur=S.find(x=>x.v===st.ver), by=Object.entries(cur.fs.by).sort((a,b)=>b[1].b-a[1].b);
+  const s21=S[2], s16=S[0], more=Math.round((s21.fs.bytes/s16.fs.bytes-1)*100);
+  openWin('bytes',`Celotna noč · ${st.sc.n} vozil · samo povezava CSMS – polnilnice`,'Količina komunikacije',
+    `<div class="bars">${bars}</div>
+     <table class="tbl"><tr><th>Različica</th><th>Sporočil OCPP</th><th>Podatkov</th><th>Zahteve</th><th>Oddano</th><th>Na cilju</th></tr>
+       ${S.map(x=>`<tr style="${vcol(x.v)}"><td><b>OCPP ${x.v}</b></td><td class="v">${x.fs.msgs}</td><td class="v">${(x.fs.bytes/1024).toFixed(1)} kB</td><td class="${x.ok<x.n?'no':'yes'}">${x.ok} / ${x.n}</td><td class="v">${Math.round(x.exp)} kWh</td><td class="v">${x.done} / ${st.sc.n}</td></tr>`).join('')}</table>
+     <p><b>Za poročilo:</b> OCPP 2.1 v tem scenariju prenese ${more>=0?more+' % več':Math.abs(more)+' % manj'} podatkov kot 1.6 (${(s21.fs.bytes/1024).toFixed(1)} proti ${(s16.fs.bytes/1024).toFixed(1)} kB), izpolni pa ${s21.ok} od ${s21.n} zahtev namesto ${s16.ok} in odda ${Math.round(s21.exp)} kWh. Dodatni podatki so predvsem SoC, potrebe vozila in ukazi za praznjenje.</p>
+     <table class="tbl"><tr><th>Sporočilo (OCPP ${st.ver})</th><th>Število</th><th>Podatkov</th></tr>${by.map(([k,x])=>`<tr><td class="mono">${k}</td><td class="v">${x.n}</td><td class="v">${(x.b/1024).toFixed(1)} kB</td></tr>`).join('')}</table>
+     <p class="gm">Šteti so okvirji OCPP-J (zahteva in odgovor) brez glave WebSocket in brez sporočil Heartbeat. Pri sodelovanju na trgu aFRR bi AFRRSignal dodal okoli 900 sporočil na uro za vsako polnilnico (glej Znotraj ure).</p>`,'meter','var(--ocpp)','mid');
+}
+
+/* ---------- import / export ---------- */
+/* in the Claude viewer files are saved through the downloads capability; opened as a local file or on GitHub Pages a normal link is used */
+let DLNS=null;
+try{ if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{}) }catch(e){}
+function download(name,data,type){
+  if(DLNS){ DLNS.save({filename:name,data:data instanceof Blob?data:new Blob([data],{type})}).then(()=>ioMsg(`Shranjeno: ${name}`),e=>ioMsg(e&&e.code==='declined'?'Prenos je bil preklican.':`Prenosa ni bilo mogoče izvesti (${e&&e.code||'napaka'}).`,true)); return }
+  try{const blob=data instanceof Blob?data:new Blob([data],{type}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},800); ioMsg(`Prenos: ${name}`)}
+  catch(e){ioMsg('Prenos ni uspel: '+e.message,true)}
+}
+function ioMsg(t,bad){const el=$('io-msg'); if(el){el.textContent=t; el.style.color=bad?'var(--bad)':'var(--ok)'}}
+function exportScenario(){
+  return {vir:'platforma »Kako VPP govori s polnilnico« v5',opis:'zahteve po urah: moc_kW < 0 praznjenje, > 0 polnjenje; vozila: SoC ob priklopu, odhod, podpora V2G',
+    zahteve:reqHours().map(t=>{const r=reqAt(st.sc,t); return {ura:HOURS[t],moc_kW:r.half?-r.n*P:reqKW(r),...(r.half?{od_30_min_kW:-(r.n+1)*P}:{})}}),
+    vozila:Array.from({length:st.sc.n},(_,i)=>({id:ev(i),soc:R.soc0[i],odhod:depLbl(R.depT[i]).replace('.',':'),v2g:capOf(i)==='v2g',iso:capOf(i)}))};
+}
+function applyImport(o){
+  if(!o||typeof o!=='object')throw new Error('pričakovan je objekt JSON');
+  const c={vir:o.vir||'uvoženo'};
+  if(Array.isArray(o.zahteve)){
+    c.req=Array(16).fill(null);
+    o.zahteve.forEach(z=>{const h=parseInt(String(z.ura)); const t=HOURS.indexOf(h); const k=+z.moc_kW; if(t<0||!isFinite(k)||Math.abs(k)<P/2)return; c.req[t]={type:k<0?'d':'c',n:Math.round(Math.abs(k)/P)}});
+  }
+  if(Array.isArray(o.vozila)&&o.vozila.length){
+    c.veh=o.vozila.slice(0,20).map(x=>{const h=x.odhod!=null?parseInt(String(x.odhod)):8; const ti=HOURS.indexOf(h); const cap=['v2g','15118-2','basic'].includes(x.iso)?x.iso:(x.v2g===false?'15118-2':'v2g');
+      return {soc:x.soc!=null?Math.max(0,Math.min(100,+x.soc)):null,dep:ti>0?ti:16,cap}});
+    st.sc.n=Math.max(2,c.veh.length);
+  }
+  if(!c.req&&!c.veh)throw new Error('ni polj »zahteve« ali »vozila«');
+  st.custom=c; st.preset=null; st.focus=null; update();
+  return `Uvoženo · zahteve: ${c.req?c.req.filter(Boolean).length:'iz scenarija'} · vozila: ${c.veh?c.veh.length:'iz scenarija'}.`;
+}
+function csvNight(){
+  const rows=[['ura','zahteva_kW','prikljucek_kW','izpolnjeno','lahko_porabi_kW','lahko_odda_kW','izkoriscenost_%','rezerva_kWh','polni','prazni',...Array.from({length:st.sc.n},(_,i)=>ev(i)+'_SoC_%')]];
+  for(let t=0;t<16;t++){const r=reqAt(st.sc,t), f=flexAt(t), met=r?(r.type==='d'?f.net<=reqKW(r)+1e-6:f.net>=reqKW(r)-1e-6):'';
+    rows.push([slot(t),r?reqKW(r):'',Math.round(f.net),r?(met?'da':'ne'):'',Math.round(f.up),Math.round(f.dnCmd),f.util===null?'':f.util===Infinity?'inf':Math.round(f.util*100),Math.round(f.resCmd),R.exec.filter(x=>x[t].e>0).length,R.exec.filter(x=>x[t].e<0).length,...R.traj.map((x,i)=>t>=R.depT[i]?'':Math.round(x[t]))])}
+  return '﻿'+rows.map(r=>r.join(';')).join('\n');
+}
+function standaloneSvg(svg,vb){
+  const cs=getComputedStyle(document.documentElement); const [x,y,w,h]=vb||svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  let s=svg.innerHTML.replace(/var\((--[\w-]+)\)/g,(m,v)=>cs.getPropertyValue(v).trim()||'#000');
+  return {w,h,str:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" width="${w*2}" height="${h*2}" font-family="Plus Jakarta Sans, Arial, sans-serif"><style>.mono{font-family:'JetBrains Mono',Consolas,monospace}.flow{fill:none;stroke-linecap:round;stroke-dasharray:2 10}</style><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffffff"/>${s}</svg>`};
+}
+function svgPng(svg,vb,name){
+  const {w,h,str}=standaloneSvg(svg,vb); const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas'); c.width=w*2; c.height=h*2; c.getContext('2d').drawImage(img,0,0,c.width,c.height); c.toBlob(b=>download(name,b,'image/png'))};
+  img.onerror=()=>ioMsg('Slike ni bilo mogoče pripraviti.',true);
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(str);
+}
+function openIO(){
+  const ex=[
+    ['scen','Scenarij za skupni vmesnik','JSON z zahtevami po urah in vozili (enaka oblika kot uvoz)'],
+    ['hourmsg','Sporočila te ure','JSON: korak, smer, preneseni podatki in zapis sporočila'],
+    ['night','Vsa sporočila OCPP noči','okvirji OCPP-J za vsa vozila in vse ure'],
+    ['csv','Rezultati noči (CSV)','po urah: zahteva, moč, prožnost, izkoriščenost, rezerva, SoC vozil'],
+    ['scenepng','Prizor parkirišča (PNG)','slika za pisni izdelek'],['flexpng','Graf prožnosti (PNG)','samo graf'],['scenesvg','Prizor parkirišča (SVG)','vektorska slika']];
+  openWin('io','Skupni vmesnik z VPP (Vrabič) in vozili (Kristan)','Uvoz in izvoz',
+    `<div class="iogrid"><div><h4>Izvoz</h4>${ex.map(([k,a,b])=>`<button type="button" class="iob" data-ex="${k}"><b>${a}</b><span>${b}</span></button>`).join('')}</div>
+     <div><h4>Uvoz zahteve VPP</h4><p class="gm">Prilepi JSON ali izberi datoteko. Polje »zahteve« nadomesti zahteve omrežja, polje »vozila« pa SoC, odhod in podporo V2G posameznih vozil. Moč se zaokroži na večkratnik ${P} kW (ena polnilnica).</p>
+      <textarea id="io-txt" spellcheck="false" placeholder='{"zahteve":[{"ura":19,"moc_kW":-60}]}'></textarea>
+      <div class="pills"><label class="pill iofile">Izberi datoteko<input type="file" id="io-file" accept=".json,application/json" hidden></label><button type="button" class="pill" id="io-ex">Vstavi primer</button><button type="button" class="pill" id="io-copy">Kopiraj</button><button type="button" class="pill" id="io-reset">Ponastavi uvoz</button><button type="button" class="btn" id="io-go">Uporabi</button></div>
+      <p id="io-msg" class="gm">${st.custom?'Trenutno so v uporabi uvoženi podatki ('+st.custom.vir+').':''}</p></div></div>`,'csms','var(--vpp)','mid');
+  const B=$('w-body');
+  B.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{
+    const k=b.dataset.ex, stamp=`${st.ver.replace(/\./g,'')}_${HOURS[st.t]}h`;
+    if(k==='scen')download('scenarij_vpp.json',JSON.stringify(exportScenario(),null,2),'application/json');
+    if(k==='hourmsg')download(`sporocila_${stamp}.json`,JSON.stringify(STEPS.map((m,j)=>({korak:j+1,od:LANES[m.from].name,do:LANES[m.to].name,sporocilo:m.name,status:m.status,kdaj:m.when,podatki:Object.fromEntries(m.data.map(([a,b])=>[a,b])),zapis:m.payload})),null,2),'application/json');
+    if(k==='night')download(`ocpp_noc_${st.ver.replace(/\./g,'')}.json`,JSON.stringify(fleetFrames().map(({t,i,m})=>({ura:slot(t),vozilo:ev(i),okvir:/Response$/.test(m.name)?[3,'…',m.payload]:[2,'…',wireOf(m),m.payload]})),null,1),'application/json');
+    if(k==='csv')download(`rezultati_noci_${st.ver.replace(/\./g,'')}.csv`,csvNight(),'text/csv;charset=utf-8');
+    if(k==='scenepng')svgPng($('scene-svg'),null,`parkirisce_${stamp}.png`);
+    if(k==='scenesvg')download(`parkirisce_${stamp}.svg`,standaloneSvg($('scene-svg')).str,'image/svg+xml');
+    if(k==='flexpng')svgPng($('scene-svg'),[FLEXBOX[0]-4,FLEXBOX[1]-4,FLEXBOX[2]+8,FLEXBOX[3]+8],`proznost_${stamp}.png`);
+  });
+  $('io-ex').onclick=()=>{$('io-txt').value=JSON.stringify(exportScenario(),null,2)};
+  $('io-copy').onclick=()=>{const v=$('io-txt').value||JSON.stringify(exportScenario(),null,2); navigator.clipboard?.writeText(v).then(()=>ioMsg('Kopirano v odložišče.'),()=>ioMsg('Kopiranje ni dovoljeno; besedilo označi in kopiraj ročno.',true))};
+  $('io-reset').onclick=()=>{st.custom=null; st.sc.n=st.preset?PRESETS.find(p=>p.id===st.preset).sc.n:st.sc.n; update(); ioMsg('Uvoženi podatki so odstranjeni.')};
+  $('io-file').onchange=e=>{const f=e.target.files[0]; if(!f)return; const rd=new FileReader(); rd.onload=()=>{$('io-txt').value=rd.result; ioMsg(`Naložena datoteka ${f.name}; klikni Uporabi.`)}; rd.readAsText(f)};
+  $('io-go').onclick=()=>{try{ioMsg(applyImport(JSON.parse($('io-txt').value)))}catch(e){ioMsg('Napaka: '+e.message,true)}};
+}
+
+function openNew(){
+  const L=[
+    ['Tabela vrzeli','Za vsak podatek, ki ga Marentičeva optimizacija potrebuje, pokaže, ali ga OCPP 1.6, 2.0.1 in 2.1 prenese in s katerim sporočilom.','neposreden odgovor na tretje raziskovalno vprašanje.'],
+    ['Dogodki med nočjo','Štirje gumbi levo: zgodnji odhod, vozilo brez V2G, izpad povezave in sprememba zahteve sredi ure. Izračun noči se ob vklopu ponovi.','pokazati, katera sporočila nepredviden dogodek sproži in kako se razlikujejo različice OCPP.'],
+    ['Mešan vozni park','Del vozil podpira samo ISO 15118-2 ali nič. Takšna vozila ne praznijo, pri nekaterih tudi SoC ni znan.','pokazati, da OCPP 2.1 sam ne zadostuje, če vozilo ne sodeluje (povezava s Kristanovim delom).'],
+    ['Izkoriščenost in rezerva','Graf prožnosti zdaj kaže, kolikšen del prožnosti porabi zahteva (%), in koliko energije lahko parkirišče še odda do odhoda (kWh).','oceniti, kako blizu meje dela parkirišče.'],
+    ['Primerjava drug ob drugem','Ista ura z dvema različicama OCPP hkrati: rezultat, moč, vozila in sporočila.','na predstavitvi pokazati razliko brez preklapljanja.'],
+    ['Znotraj ure','Graf ene ure s signalom aFRR in tremi načini prenosa: urni urnik, popravek vsakih 5 minut in signal vsake 4 sekunde.','pokazati mejo urnega modela in zakaj ima OCPP 2.1 nova sporočila.'],
+    ['Količina komunikacije','Število sporočil OCPP in kilobajtov čez noč za vsako različico.','številko za poročilo: koliko več komunikacije zahteva 2.1 in kaj s tem pridobimo.'],
+    ['Uvoz in izvoz','Uvoz zahtev VPP in podatkov vozil iz JSON; izvoz scenarija, sporočil, rezultatov v CSV in slik v PNG ali SVG.','preizkusiti skupni vmesnik z Vrabičem in Kristanom ter dobiti podatke za pisni izdelek.'],
+    ['Vodeni ogled in korak za korakom','Osem korakov, ki se sami premikajo po platformi, in gumb za predvajanje sporočil enega za drugim.','predstavitev brez klikanja med govorom.']];
+  openWin('new','Različica 5 · november 2026','Kaj je novega in kaj nam to omogoča',
+    `<div class="newlist">${L.map(([a,b,c])=>`<div><b>${a}</b><p>${b}</p><p class="gm">Omogoča: ${c}</p></div>`).join('')}</div>
+     <button type="button" class="btn" id="new-tour">Začni vodeni ogled</button>`,'csms','var(--ink)','mid');
+  $('new-tour').onclick=()=>{closeWin(); tourGo(0)};
 }
 
 /* ================= events ================= */
@@ -911,41 +1382,62 @@ function onHit(e){
   $(id).addEventListener('click',onHit);
   $(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onHit(e)}});
 });
-$('preset').addEventListener('change',e=>{const p=PRESETS.find(x=>x.id===e.target.value); if(!p)return; st.sc={...p.sc}; st.preset=p.id; st.focus=null; update()});
+$('preset').addEventListener('change',e=>{const p=PRESETS.find(x=>x.id===e.target.value); if(!p)return; st.sc={...p.sc,fleet:st.sc.fleet||0}; st.preset=p.id; st.custom=null; st.focus=null; update()});
 document.querySelectorAll('#ver button').forEach(b=>b.addEventListener('click',()=>{st.ver=b.dataset.v; update()}));
 document.querySelectorAll('#mix button').forEach(b=>b.addEventListener('click',()=>{st.sc.mix=+b.dataset.m; st.preset=null; update()}));
+document.querySelectorAll('#fleet button').forEach(b=>b.addEventListener('click',()=>{st.sc.fleet=+b.dataset.f; st.focus=null; update()}));
+const EVJUMP={early:EARLY.at,nov2g:0,offline:OFF.t,change:CHGT};
+document.querySelectorAll('#evts .evt').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.e; st.ev[k]=!st.ev[k]; st.focus=null; if(st.ev[k]){st.t=EVJUMP[k]; st.cur=-1} stop(); update()}));
 document.querySelector('.scen').addEventListener('click',e=>{
+  if(e.target.id==='custom-x'){st.custom=null; update(); return}
   const b=e.target.closest('.step button'); if(!b)return;
   const k=b.closest('.step').dataset.k, [lo,hi,stp]=LIM[k]; let v=st.sc[k]+(+b.dataset.d)*stp;
-  if(k==='dis'||k==='chg')v=Math.min(v,st.sc.n);
+  if(k==='dis'||k==='chg'){v=Math.min(v,st.sc.n); if(st.custom)st.custom.req=null}
   v=Math.max(lo,Math.min(hi,v));
   st.sc[k]=v;
-  if(k==='n'){st.sc.dis=Math.min(st.sc.dis,v);st.sc.chg=Math.min(st.sc.chg,v)}
+  if(k==='n'){st.sc.dis=Math.min(st.sc.dis,v);st.sc.chg=Math.min(st.sc.chg,v); if(st.custom)st.custom.veh=null}
   if(k==='target'&&st.sc.min>=v)st.sc.min=v-20;
   if(k==='min'&&v>=st.sc.target)st.sc.min=st.sc.target-20;
   if(k==='soc0'&&v>st.sc.target)st.sc.soc0=st.sc.target;
+  if(st.custom&&!st.custom.req&&!st.custom.veh)st.custom=null;
   st.preset=null; update();
 });
 $('dots').addEventListener('click',e=>{const b=e.target.closest('.rq'); if(b)setT(+b.dataset.t)});
 $('help').onclick=openHelp;
+$('newbadge').onclick=openNew;
+$('t-gap').onclick=openGap; $('t-cmp').onclick=openCompare; $('t-hour').onclick=openHour; $('t-bytes').onclick=openBytes; $('t-io').onclick=openIO;
+$('t-tour').onclick=()=>tourOn()?tourEnd():tourGo(0);
 $('dlist').addEventListener('click',e=>{const c=e.target.closest('.dcard'); if(!c)return; if(c.dataset.k!==undefined)openMsg(+c.dataset.k); else openExtra(+c.dataset.x)});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{st.tab=b.dataset.tab; renderData()}));
+$('m-next').onclick=()=>stepMsg(1); $('m-prev').onclick=()=>stepMsg(-1);
 $('profile').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(); const pad=9; const x=e.clientX-r.left-pad; setT(Math.max(0,Math.min(15,Math.floor(x/(r.width-2*pad)*16))))});
 
-function setT(t){stop(); st.t=t; render()}
+function setT(t){stop(); st.t=t; st.cur=-1; render()}
 function update(){ recompute(); render() }
 function render(rebuild=true){
-  if(rebuild)STEPS=buildSteps(st.t);
+  if(rebuild){STEPS=buildSteps(st.t); if(st.cur>=STEPS.length)st.cur=-1}
   $('time').value=st.t; $('clock').textContent=slot(st.t);
   drawScene(); drawProfile(); drawLanes(); renderLeft();
-  $('chip-ver').textContent='OCPP '+st.ver; $('chip-n').textContent=st.sc.n+' vozil';
 }
 $('time').addEventListener('input',e=>setT(+e.target.value));
+
+/* ---------- one message at a time ---------- */
+function stepMsg(d,stay){
+  if(st.playing)stop();
+  if(st.tab!=='sent')st.tab='sent';
+  let k=st.cur+d;
+  if(k>=STEPS.length){ if(stay||st.t>=15){k=STEPS.length-1} else {st.t++; STEPS=buildSteps(st.t); k=0; st.cur=-1; render(false)} }
+  if(k<0){ if(st.t>0&&!stay&&st.cur<=0&&d<0){st.t--; STEPS=buildSteps(st.t); k=STEPS.length-1; render(false)} else k=0 }
+  st.cur=k; st.animStep=k+1; drawLanes();
+  fly(k,null,reduce?1:1100);
+  const c=document.querySelector(`#dlist .dcard[data-k="${k}"]`); if(c)c.scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'});
+}
+
 let token=0;
 function stop(){st.playing=false;st.animStep=-1;token++;$('pl').textContent='Predvajaj';$('pi').innerHTML='<path d="M4 2l10 6-10 6z"/>'}
 function playHour(tok){
   if(tok!==token)return;
-  st.animStep=0; render();
+  st.animStep=0; st.cur=-1; render();
   const next=k=>{
     if(tok!==token)return;
     if(k>=STEPS.length){ st.animStep=-1; drawLanes();
@@ -960,10 +1452,50 @@ $('play').addEventListener('click',()=>{
   st.playing=true; token++; $('pl').textContent='Ustavi'; $('pi').innerHTML='<path d="M3 2h4v12H3zM9 2h4v12H9z"/>';
   if(st.t>=15)st.t=0; playHour(token);
 });
+
+/* ---------- guided tour ---------- */
+function setScene(ver,t,ev={}){st.sc={...PRESETS[0].sc,fleet:0}; st.preset='base'; st.custom=null; st.ver=ver; st.ev={early:false,nov2g:false,offline:false,change:false,...ev}; st.focus=null; st.t=t; st.cur=-1; st.tab='sent'; stop(); update()}
+const TOUR=[
+  {h:'Izhodišče: Marentičev scenarij',spot:'.main > .col',pos:'br',run:()=>setScene('1.6',3),
+   p:'Deset dostavnih kombijev po 100 kWh stoji na parkirišču od 16.00 do 8.00, polnilnice imajo 20 kW. Omrežje ob 19.00 zahteva, da parkirišče odda 60 kW. Začnemo z OCPP 1.6, ki ga danes uporablja večina polnilnic.'},
+  {h:'OCPP 1.6: zahteva ostane neizpolnjena',spot:'#scene-panel',pos:'br',run:()=>setScene('1.6',3),
+   p:'VPP ne pozna SoC vozil in polnilnici ne more ukazati praznjenja. Merilno mesto kaže 0 kW, rdeče označena vozila bi morala oddajati. Rezultat noči je 5 od 9 zahtev.'},
+  {h:'Kaj potuje po povezavi',spot:'#msg-panel',pos:'tr',run:()=>{setScene('1.6',3); tourMsg=setInterval(()=>{if(st.cur>=STEPS.length-1){clearInterval(tourMsg);return} stepMsg(1,true)},1500)},
+   p:'Sporočila se predvajajo eno za drugim. Prečrtani podatki se pri OCPP 1.6 ne prenesejo: SoC, čas odhoda, potrebna energija in ukaz za praznjenje.'},
+  {h:'Ista noč z OCPP 2.1',spot:'.res',pos:'br',run:()=>setScene('2.1',3),
+   p:'Z OCPP 2.1 polnilnica sporoči potrebe vozila (NotifyEVChargingNeeds), CSMS pa ukaže praznjenje (SetChargingProfile, način CentralSetpoint). Izpolnjenih je vseh 9 zahtev, 54 ur polnjenja in praznjenja kot pri Marentiču.'},
+  {h:'Prožnost parkirišča',spot:'#scene-panel',pos:'br',run:()=>setScene('2.0.1',3),
+   p:'Graf pokaže, koliko lahko parkirišče v vsaki uri porabi (modro) ali odda (oranžno). Pri OCPP 2.0.1 je oddaja šrafirana: vozila bi lahko oddajala, protokol tega ne zna ukazati, zato je izkoriščenost neskončna. Rezerva pove, koliko energije je še na voljo do 8.00.'},
+  {h:'Tabela vrzeli',spot:null,pos:'bl',run:()=>{setScene('2.1',3); openGap()},
+   p:'Odgovor na tretje raziskovalno vprašanje: kateri podatki iz Marentičeve optimizacije pridejo do platforme v posamezni različici in s katerim sporočilom.'},
+  {h:'Motnja: izpad povezave',spot:'#scene-panel',pos:'br',run:()=>setScene('2.1',OFF.t,{offline:true}),
+   p:'Tudi z OCPP 2.1 lahko komunikacija odpove. Polnilnica EV-04 ob 20.00 ni dosegljiva, ukaz za praznjenje ne pride do nje in zahteva ni izpolnjena. Rešitev je urnik za celo noč, poslan vnaprej, ki ga polnilnica izvede tudi brez povezave.'},
+  {h:'Primerjava drug ob drugem',spot:null,pos:'bl',run:()=>{setScene('2.1',3); st.cmp=['1.6','2.1']; openCompare()},
+   p:'Ista ura z OCPP 1.6 in 2.1: isti avtomobili, ista zahteva, različni podatki in različen rezultat. To je jedro projekta.'}];
+let tourI=-1, tourAuto=null, tourMsg=null;
+const tourOn=()=>tourI>=0;
+function clearSpot(){document.querySelectorAll('.spot').forEach(e=>e.classList.remove('spot'))}
+function tourGo(k){
+  clearInterval(tourMsg); clearSpot(); closeWin();
+  if(k<0)k=0; if(k>=TOUR.length){tourEnd();return}
+  tourI=k; const s=TOUR[k]; $('tour').hidden=false; $('t-tour').setAttribute('aria-pressed','true');
+  s.run();
+  $('tour').dataset.pos=s.pos; $('tour-k').textContent=`Vodeni ogled · ${k+1} / ${TOUR.length}`; $('tour-h').textContent=s.h; $('tour-p').textContent=s.p;
+  if(s.spot)document.querySelector(s.spot)?.classList.add('spot');
+  $('tour-next').textContent=k===TOUR.length-1?'Končaj':'Naprej'; $('tour-prev').disabled=k===0;
+  const bar=$('tour-bar'); bar.style.transition='none'; bar.style.width='0%';
+  if(tourAuto){ void bar.offsetWidth; bar.style.transition='width 9s linear'; bar.style.width='100%' }
+}
+function tourEnd(){clearInterval(tourMsg); clearInterval(tourAuto); tourAuto=null; tourI=-1; clearSpot(); closeWin(); $('tour').hidden=true; $('tour-auto').textContent='Samodejno'; $('t-tour').setAttribute('aria-pressed','false'); st.ev={early:false,nov2g:false,offline:false,change:false}; st.cur=-1; update()}
+$('tour-next').onclick=()=>tourGo(tourI+1); $('tour-prev').onclick=()=>tourGo(tourI-1); $('tour-x').onclick=tourEnd;
+$('tour-auto').onclick=()=>{ if(tourAuto){clearInterval(tourAuto); tourAuto=null; $('tour-auto').textContent='Samodejno'; $('tour-bar').style.transition='none'; $('tour-bar').style.width='0%'; return}
+  $('tour-auto').textContent='Ustavi'; tourAuto=setInterval(()=>{ if(tourI>=TOUR.length-1){clearInterval(tourAuto); tourAuto=null; $('tour-auto').textContent='Samodejno'; return} tourGo(tourI+1)},9000); tourGo(tourI) };
+
 let rz=0; addEventListener('resize',()=>{clearTimeout(rz); rz=setTimeout(()=>render(false),120)});
 update();
-window.__v2g={st,results:()=>results(),R:()=>R};
+window.__v2g={st,results:()=>results(),R:()=>R,update:()=>update(),stats:()=>fleetStats(),flex:t=>flexAt(t)};
 })();
+
 </script>
 
 </body>
